@@ -1,9 +1,9 @@
 /* Mock records for the standalone UI export. The live app reads these shapes from its API. */
 window.BOONS = {
   accounts: [
-    { email: "aurosaravanang@gmail.com", password: "Nskh@09061993", name: "aurosaravanang", role: "SYSTEM_ADMIN" },
-    { email: "gtestsaravanan@gmail.com", password: "OS$6!v@M=5", name: "gtestsaravanan", role: "ORGANIZATION_ADMIN" },
-    { email: "vishnuv2193@gmail.com", password: "Nsk@09061993", name: "vishnuv2193", role: "DISPATCHER" },
+    { email: "admin@gmail.com", password: "Sysadmin@123", name: "System Admin", role: "SYSTEM_ADMIN" },
+    { email: "orgadmin@gmail.com", password: "Orgadmin@123", name: "Organization Admin", role: "ORGANIZATION_ADMIN" },
+    { email: "dispatcher@gmail.com", password: "Dispatcher@123", name: "Dispatcher", role: "DISPATCHER" },
   ],
   orgs: [
     { id: "org_bluebottle", name: "Blue Bottle Coffee", type: "Restaurant", email: "ops@bluebottle.example", phone: "+91 80 4123 1001", partner: "boons", status: "active", address: "Indiranagar, Bengaluru", timezone: "Asia/Kolkata" },
@@ -22,9 +22,9 @@ window.BOONS = {
     { id: "drv_daniel", first: "Daniel", last: "Kim", email: "daniel.kim@boons.example", phone: "+91 98450 11105", country: "India", vehicle: "KA 01 KL 5528", orgId: "org_saffron", org: "Saffron Kitchen", status: "active", make: "Ola", model: "S1", rate_type: "distance", base_price: "65", min_distance: "1.5", cost_per_distance: "15", tip_type: "none" },
   ],
   users: [
-    { id: "usr_auro", first: "Auro", last: "Saravanan", email: "aurosaravanang@gmail.com", phone: "+91 98450 22001", role: "SYSTEM_ADMIN", country: "India", orgs: "All organizations" },
-    { id: "usr_gtest", first: "Saravanan", last: "G", email: "gtestsaravanan@gmail.com", phone: "+91 98450 22018", role: "ORGANIZATION_ADMIN", country: "India", orgs: "Blue Bottle Coffee" },
-    { id: "usr_vishnu", first: "Vishnu", last: "V", email: "vishnuv2193@gmail.com", phone: "+91 98450 22044", role: "DISPATCHER", country: "India", orgs: "Verde Grocers" },
+    { id: "usr_admin", first: "System", last: "Admin", email: "admin@gmail.com", phone: "+91 98450 22001", role: "SYSTEM_ADMIN", country: "India", orgs: "All organizations" },
+    { id: "usr_orgadmin", first: "Organization", last: "Admin", email: "orgadmin@gmail.com", phone: "+91 98450 22018", role: "ORGANIZATION_ADMIN", country: "India", orgs: "Blue Bottle Coffee" },
+    { id: "usr_dispatcher", first: "Dispatcher", last: "User", email: "dispatcher@gmail.com", phone: "+91 98450 22044", role: "DISPATCHER", country: "India", orgs: "Verde Grocers" },
     { id: "usr_meera", first: "Meera", last: "Iyer", email: "meera.iyer@boons.example", phone: "+91 98450 22090", role: "PARTNER", country: "India", orgs: "Maison Bakehouse" },
   ],
   trips: [

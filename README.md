@@ -25,9 +25,9 @@ The sign-in page checks these preview accounts in the browser only. Nothing is s
 
 | Email | Password | Role |
 | --- | --- | --- |
-| aurosaravanang@gmail.com | Nskh@09061993 | System admin |
-| gtestsaravanan@gmail.com | OS$6!v@M=5 | Organization admin |
-| vishnuv2193@gmail.com | Nsk@09061993 | Dispatcher |
+| admin@gmail.com | Sysadmin@123 | System admin |
+| orgadmin@gmail.com | Orgadmin@123 | Organization admin |
+| dispatcher@gmail.com | Dispatcher@123 | Dispatcher |
 
 Each account sees only its own role in the profile menu and cannot switch roles. System admin pages (status board, scheduler, add organization) stay hidden from the other roles.
 
