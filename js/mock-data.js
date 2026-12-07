@@ -1,0 +1,71 @@
+/* Mock records for the standalone UI export. The live app reads these shapes from its API. */
+window.BOONS = {
+  accounts: [
+    { email: "aurosaravanang@gmail.com", password: "Nskh@09061993", name: "aurosaravanang", role: "SYSTEM_ADMIN" },
+    { email: "gtestsaravanan@gmail.com", password: "OS$6!v@M=5", name: "gtestsaravanan", role: "ORGANIZATION_ADMIN" },
+    { email: "vishnuv2193@gmail.com", password: "Nsk@09061993", name: "vishnuv2193", role: "DISPATCHER" },
+  ],
+  orgs: [
+    { id: "org_bluebottle", name: "Blue Bottle Coffee", type: "Restaurant", email: "ops@bluebottle.example", phone: "+91 80 4123 1001", partner: "boons", status: "active", address: "Indiranagar, Bengaluru", timezone: "Asia/Kolkata" },
+    { id: "org_verde", name: "Verde Grocers", type: "Grocery", email: "dispatch@verde.example", phone: "+91 80 4123 2204", partner: "boons", status: "active", address: "Koramangala, Bengaluru", timezone: "Asia/Kolkata" },
+    { id: "org_maison", name: "Maison Bakehouse", type: "Bakery", email: "hello@maison.example", phone: "+91 80 4123 3310", partner: "doordash", status: "active", address: "Whitefield, Bengaluru", timezone: "Asia/Kolkata" },
+    { id: "org_kestrel", name: "Kestrel Pharmacy", type: "Pharmacy", email: "care@kestrel.example", phone: "+91 80 4123 4488", partner: "uber_eats", status: "active", address: "Jayanagar, Bengaluru", timezone: "Asia/Kolkata" },
+    { id: "org_northwind", name: "Northwind Retail", type: "Retail", email: "fleet@northwind.example", phone: "+91 80 4123 5502", partner: "other", status: "paused", address: "Malleshwaram, Bengaluru", timezone: "Asia/Kolkata" },
+    { id: "org_saffron", name: "Saffron Kitchen", type: "Restaurant", email: "orders@saffron.example", phone: "+91 80 4123 6619", partner: "postmates", status: "active", address: "Bellandur, Bengaluru", timezone: "Asia/Kolkata" },
+  ],
+  drivers: [
+    { id: "drv_arjun", first: "Arjun", last: "Mehta", email: "arjun.mehta@boons.example", phone: "+91 98450 11001", country: "India", vehicle: "KA 01 AB 4421", orgId: "org_bluebottle", org: "Blue Bottle Coffee", status: "active", make: "Honda", model: "Activa", rate_type: "flat", base_price: "80", tip_type: "none" },
+    { id: "drv_priya", first: "Priya", last: "Nair", email: "priya.nair@boons.example", phone: "+91 98450 11018", country: "India", vehicle: "KA 03 CD 1184", orgId: "org_maison", org: "Maison Bakehouse", status: "active", make: "TVS", model: "Jupiter", rate_type: "distance", base_price: "60", min_distance: "2", cost_per_distance: "12", tip_type: "fixed", tip: "20" },
+    { id: "drv_rohit", first: "Rohit", last: "Sharma", email: "rohit.sharma@boons.example", phone: "+91 98450 11044", country: "India", vehicle: "KA 05 EF 2290", orgId: "org_kestrel", org: "Kestrel Pharmacy", status: "active", make: "Bajaj", model: "Pulsar", rate_type: "flat", base_price: "90", tip_type: "percentage", tip: "10" },
+    { id: "drv_elena", first: "Elena", last: "Rossi", email: "elena.rossi@boons.example", phone: "+91 98450 11072", country: "India", vehicle: "KA 02 GH 3301", orgId: "org_northwind", org: "Northwind Retail", status: "inactive", make: "Ather", model: "450X", rate_type: "flat", base_price: "75", tip_type: "none" },
+    { id: "drv_fatima", first: "Fatima", last: "Al-Sayed", email: "fatima.alsayed@boons.example", phone: "+91 98450 11090", country: "India", vehicle: "KA 04 IJ 4412", orgId: "org_bluebottle", org: "Blue Bottle Coffee", status: "active", make: "Hero", model: "Splendor", rate_type: "flat", base_price: "70", tip_type: "none" },
+    { id: "drv_daniel", first: "Daniel", last: "Kim", email: "daniel.kim@boons.example", phone: "+91 98450 11105", country: "India", vehicle: "KA 01 KL 5528", orgId: "org_saffron", org: "Saffron Kitchen", status: "active", make: "Ola", model: "S1", rate_type: "distance", base_price: "65", min_distance: "1.5", cost_per_distance: "15", tip_type: "none" },
+  ],
+  users: [
+    { id: "usr_auro", first: "Auro", last: "Saravanan", email: "aurosaravanang@gmail.com", phone: "+91 98450 22001", role: "SYSTEM_ADMIN", country: "India", orgs: "All organizations" },
+    { id: "usr_gtest", first: "Saravanan", last: "G", email: "gtestsaravanan@gmail.com", phone: "+91 98450 22018", role: "ORGANIZATION_ADMIN", country: "India", orgs: "Blue Bottle Coffee" },
+    { id: "usr_vishnu", first: "Vishnu", last: "V", email: "vishnuv2193@gmail.com", phone: "+91 98450 22044", role: "DISPATCHER", country: "India", orgs: "Verde Grocers" },
+    { id: "usr_meera", first: "Meera", last: "Iyer", email: "meera.iyer@boons.example", phone: "+91 98450 22090", role: "PARTNER", country: "India", orgs: "Maison Bakehouse" },
+  ],
+  trips: [
+    { id: "t1", code: "TRP-8F2A91C4", orgId: "org_bluebottle", org: "Blue Bottle Coffee", route: "Roastery → Indiranagar", created: "2026-11-21T10:34:00+05:30", fulfillment: "standard", status: "in_progress", driver: "Arjun Mehta", deliveries: 6, bucket: "today" },
+    { id: "t2", code: "TRP-1B77D0E3", orgId: "org_verde", org: "Verde Grocers", route: "Koramangala hub → HSR Layout", created: "2026-11-21T09:52:00+05:30", fulfillment: "standard", status: "requested", driver: "Unassigned", deliveries: 4, bucket: "today" },
+    { id: "t3", code: "TRP-4C90AA17", orgId: "org_maison", org: "Maison Bakehouse", route: "Bakery → Whitefield", created: "2026-11-21T09:10:00+05:30", fulfillment: "catering", status: "actionable_trips", driver: "Priya Nair", deliveries: 9, bucket: "today" },
+    { id: "t4", code: "TRP-77E3B2F8", orgId: "org_kestrel", org: "Kestrel Pharmacy", route: "Pharmacy → Jayanagar", created: "2026-11-21T08:22:00+05:30", fulfillment: "on_demand", status: "completed", driver: "Rohit Sharma", deliveries: 2, bucket: "today" },
+    { id: "t5", code: "TRP-2D19C6B0", orgId: "org_northwind", org: "Northwind Retail", route: "Warehouse → Malleshwaram", created: "2026-11-21T07:34:00+05:30", fulfillment: "scheduled", status: "picked_up", driver: "Elena Rossi", deliveries: 7, bucket: "today" },
+    { id: "t6", code: "TRP-9A64E1D5", orgId: "org_saffron", org: "Saffron Kitchen", route: "Kitchen → Bellandur", created: "2026-11-21T05:58:00+05:30", fulfillment: "standard", status: "canceled", driver: "Daniel Kim", deliveries: 3, bucket: "today" },
+    { id: "t7", code: "TRP-6E02F7A9", orgId: "org_bluebottle", org: "Blue Bottle Coffee", route: "Roastery → Church Street", created: "2026-11-21T03:28:00+05:30", fulfillment: "standard", status: "processed", driver: "Fatima Al-Sayed", deliveries: 8, bucket: "today" },
+    { id: "t8", code: "TRP-3F58B4C2", orgId: "org_verde", org: "Verde Grocers", route: "Indiranagar hub → Domlur", created: "2026-11-20T08:58:00+05:30", fulfillment: "standard", status: "returned", driver: "Arjun Mehta", deliveries: 5, bucket: "week" },
+    { id: "t9", code: "TRP-8B31D9E6", orgId: "org_kestrel", org: "Kestrel Pharmacy", route: "Pharmacy → Richmond Town", created: "2026-11-20T04:58:00+05:30", fulfillment: "on_demand", status: "completed", driver: "Priya Nair", deliveries: 4, bucket: "week" },
+    { id: "t10", code: "TRP-0C77E3A1", orgId: "org_northwind", org: "Northwind Retail", route: "Warehouse → Yelahanka", created: "2026-11-19T04:58:00+05:30", fulfillment: "scheduled", status: "completed", driver: "Rohit Sharma", deliveries: 11, bucket: "month" },
+    { id: "t11", code: "TRP-5D18F0B7", orgId: "org_saffron", org: "Saffron Kitchen", route: "Kitchen → Marathahalli", created: "2026-11-18T04:58:00+05:30", fulfillment: "catering", status: "processed", driver: "Elena Rossi", deliveries: 10, bucket: "month" },
+    { id: "t12", code: "TRP-2A94C8D3", orgId: "org_maison", org: "Maison Bakehouse", route: "Bakery → Sarjapur Road", created: "2026-11-16T10:58:00+05:30", fulfillment: "catering", status: "completed", driver: "Daniel Kim", deliveries: 6, bucket: "month" },
+  ],
+  /* Preview “today” matches the newest mock trip day so date presets filter correctly. */
+  previewToday: "2026-11-21T12:00:00+05:30",
+  deliveries: [
+    { id: "del_1", code: "DEL-10421", orgId: "org_bluebottle", org: "Blue Bottle Coffee", customer: "Anita Rao", address: "12th Main, Indiranagar", status: "in_progress", trip: "TRP-8F2A91C4", partner: "boons", created: "2026-11-21T10:40:00+05:30", bucket: "today" },
+    { id: "del_2", code: "DEL-10422", orgId: "org_bluebottle", org: "Blue Bottle Coffee", customer: "Rahul Menon", address: "100 Feet Road, Indiranagar", status: "picked_up", trip: "TRP-8F2A91C4", partner: "boons", created: "2026-11-21T10:42:00+05:30", bucket: "today" },
+    { id: "del_3", code: "DEL-10488", orgId: "org_verde", org: "Verde Grocers", customer: "Sneha Kapoor", address: "27th Main, HSR Layout", status: "pending", trip: "—", partner: "boons", created: "2026-11-21T09:15:00+05:30", bucket: "today" },
+    { id: "del_4", code: "DEL-10502", orgId: "org_maison", org: "Maison Bakehouse", customer: "Cafe Noir", address: "ITPL Main Road, Whitefield", status: "assigned", trip: "TRP-4C90AA17", partner: "doordash", created: "2026-11-21T09:20:00+05:30", bucket: "today" },
+    { id: "del_5", code: "DEL-10544", orgId: "org_kestrel", org: "Kestrel Pharmacy", customer: "Dr. Iyer", address: "4th Block, Jayanagar", status: "delivered", trip: "TRP-77E3B2F8", partner: "uber_eats", created: "2026-11-20T08:30:00+05:30", bucket: "week" },
+    { id: "del_6", code: "DEL-10590", orgId: "org_saffron", org: "Saffron Kitchen", customer: "North Gate", address: "Outer Ring Road, Bellandur", status: "canceled", trip: "TRP-9A64E1D5", partner: "postmates", created: "2026-11-21T06:05:00+05:30", bucket: "today" },
+  ],
+  services: [
+    { name: "Nearby API", description: "Driver proximity and assignment", status: "operational", latency: 128 },
+    { name: "Notification API", description: "Customer and driver messaging", status: "operational", latency: 96 },
+    { name: "Trip API", description: "Trip creation and status updates", status: "operational", latency: 142 },
+    { name: "Rate Compare API", description: "Partner price comparison", status: "degraded", latency: 684 },
+    { name: "Riders API", description: "On-demand rider availability", status: "operational", latency: 173 },
+  ],
+  alerts: [
+    { tone: "bg-amber-500", title: "Rate Compare API latency above 600 ms", meta: "Degraded for 18 minutes" },
+    { tone: "bg-emerald-500", title: "Trip API recovered after a brief timeout", meta: "Resolved 42 minutes ago" },
+    { tone: "bg-rose-500", title: "2 deliveries passed their promised window", meta: "Maison Bakehouse · 1 hour ago" },
+  ],
+  scheduler: [
+    { name: "Morning batch", request: "Pending orders · 06:00", driver: "Auto assign", started: "2026-11-21T06:00:00+05:30", ended: "2026-11-21T06:04:00+05:30", pending: 18, trips: 4, status: "completed" },
+    { name: "Midday batch", request: "Pending orders · 11:00", driver: "Auto assign", started: "2026-11-21T11:00:00+05:30", ended: "", pending: 9, trips: 0, status: "running" },
+    { name: "Evening batch", request: "Pending orders · 18:00", driver: "Auto assign", started: "2026-11-20T18:00:00+05:30", ended: "2026-11-20T18:02:00+05:30", pending: 6, trips: 0, status: "failed" },
+  ],
+};
