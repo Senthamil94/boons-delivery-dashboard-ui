@@ -286,9 +286,80 @@
     if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
   }
 
+  function sidebarCollapsed() {
+    return document.body.classList.contains("sidebar-collapsed");
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    const sidebar = document.getElementById("app-sidebar");
+    const content = document.getElementById("app-content");
+    const brand = document.getElementById("sidebar-brand");
+    if (sidebar) {
+      sidebar.classList.toggle("w-[260px]", !collapsed);
+      sidebar.classList.toggle("w-[76px]", collapsed);
+    }
+    if (content) {
+      content.classList.toggle("lg:pl-[260px]", !collapsed);
+      content.classList.toggle("lg:pl-[76px]", collapsed);
+    }
+    if (brand) {
+      brand.classList.toggle("px-5", !collapsed);
+      brand.classList.toggle("justify-center", collapsed);
+      brand.classList.toggle("px-2", collapsed);
+    }
+    document.querySelectorAll("[data-sidebar-logo]").forEach((node) => node.classList.toggle("hidden", collapsed));
+    document.querySelectorAll("[data-sidebar-mark]").forEach((node) => node.classList.toggle("hidden", !collapsed));
+    document.querySelectorAll("[data-sidebar-note]").forEach((node) => node.classList.toggle("hidden", collapsed));
+    document.querySelectorAll("[data-collapse-label]").forEach((node) => node.classList.toggle("hidden", collapsed));
+    document.querySelectorAll("[data-collapse-icon-close]").forEach((node) => node.classList.toggle("hidden", collapsed));
+    document.querySelectorAll("[data-collapse-icon-open]").forEach((node) => node.classList.toggle("hidden", !collapsed));
+    document.querySelectorAll("#app-sidebar [data-nav-label], #app-sidebar [data-nav-chevron]").forEach((node) => {
+      node.classList.toggle("hidden", collapsed);
+    });
+    document.querySelectorAll("#app-sidebar [data-nav-children]").forEach((node) => {
+      if (collapsed) node.classList.add("hidden");
+    });
+    document.querySelectorAll("#app-sidebar a, #app-sidebar [data-nav-toggle]").forEach((node) => {
+      node.classList.toggle("justify-center", collapsed);
+      node.classList.toggle("px-0", collapsed);
+      node.classList.toggle("px-3", !collapsed);
+    });
+    const collapseBtn = document.getElementById("sidebar-collapse");
+    if (collapseBtn) {
+      collapseBtn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      collapseBtn.classList.toggle("justify-center", collapsed);
+      collapseBtn.classList.toggle("px-0", collapsed);
+      collapseBtn.classList.toggle("px-3", !collapsed);
+    }
+    try {
+      localStorage.setItem("boons.sidebar.collapsed", collapsed ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function bindSidebarCollapse() {
+    const button = document.getElementById("sidebar-collapse");
+    if (!button) return;
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem("boons.sidebar.collapsed") === "1";
+    } catch {
+      collapsed = false;
+    }
+    setSidebarCollapsed(collapsed);
+    button.addEventListener("click", () => setSidebarCollapsed(!sidebarCollapsed()));
+  }
+
   function bindNavBranches() {
     document.querySelectorAll("[data-nav-toggle]").forEach((button) => {
       button.addEventListener("click", () => {
+        if (sidebarCollapsed()) {
+          const href = button.getAttribute("data-nav-href");
+          if (href) location.href = href;
+          return;
+        }
         const branch = button.closest("[data-nav-branch]");
         if (!branch) return;
         const children = branch.querySelector("[data-nav-children]");
@@ -304,6 +375,7 @@
 
   function bindChrome() {
     bindNavBranches();
+    bindSidebarCollapse();
     const menu = document.getElementById("mobile-nav");
     const open = document.getElementById("open-nav");
     const close = document.getElementById("close-nav");
@@ -875,6 +947,14 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         toast(form.getAttribute("data-mock") || "Saved locally in this preview");
+        if (form.id === "delivery-form") {
+          const deliveryDialog = document.getElementById("delivery-dialog");
+          if (deliveryDialog) {
+            deliveryDialog.classList.add("hidden");
+            deliveryDialog.classList.remove("flex");
+            document.body.style.overflow = "";
+          }
+        }
         const next = form.getAttribute("data-next");
         if (next) setTimeout(() => { location.href = next; }, 600);
       });
@@ -898,9 +978,25 @@
 
     const delivery = document.getElementById("new-delivery");
     const dialog = document.getElementById("delivery-dialog");
+    const openDeliveryDialog = () => {
+      if (!dialog) return;
+      dialog.classList.remove("hidden");
+      dialog.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    };
+    const closeDeliveryDialog = () => {
+      if (!dialog) return;
+      dialog.classList.add("hidden");
+      dialog.classList.remove("flex");
+      document.body.style.overflow = "";
+    };
     if (delivery && dialog) {
-      delivery.addEventListener("click", () => dialog.classList.toggle("hidden"));
-      dialog.querySelector("[data-close]")?.addEventListener("click", () => dialog.classList.add("hidden"));
+      delivery.addEventListener("click", openDeliveryDialog);
+      dialog.querySelector("[data-close]")?.addEventListener("click", closeDeliveryDialog);
+      document.getElementById("delivery-backdrop")?.addEventListener("click", closeDeliveryDialog);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !dialog.classList.contains("hidden")) closeDeliveryDialog();
+      });
     }
   }
 

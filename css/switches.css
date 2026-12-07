@@ -2,6 +2,23 @@
    Compiled Tailwind is missing utilities used by the React switches
    (top-0.5, left-[22px]), so toggles use these dedicated classes. */
 
+.z-\[80\] {
+  z-index: 80;
+}
+
+.z-\[100\] {
+  z-index: 100;
+}
+
+/* Sidebar collapse helpers */
+#app-sidebar {
+  transition: width 0.3s ease;
+}
+
+#app-content {
+  transition: padding 0.3s ease;
+}
+
 .boons-switch {
   position: relative;
   margin-top: 0.125rem;

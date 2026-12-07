@@ -84,6 +84,8 @@ const icon = {
   plus: `<svg class="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h14M12 5v14"/></svg>`,
   pencil: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   trash: `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>`,
+  panelClose: `<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M16 15l-3-3 3-3"/></svg>`,
+  panelOpen: `<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg>`,
   search: `<svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8AFBA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
 };
 
@@ -134,6 +136,8 @@ const nav = [
   ]],
 ];
 
+const orgInput = "h-10 w-full rounded-xl border border-[#E3E6EB] bg-white px-3 text-[13px] text-[#202B49] outline-none focus:border-[#F45C1D]";
+
 function navItemActive(active, href) {
   if (!active || !href) return false;
   return active === href || active.startsWith(`${href.replace(/\.html$/, "")}`);
@@ -145,12 +149,13 @@ function navList(active) {
     if (children.length) {
       const childActive = children.some((child) => navItemActive(active, child.href)) || navItemActive(active, item.href);
       const open = childActive;
+      const fallbackHref = children[0]?.href || item.href;
       return `
         <div class="mx-2 mb-0.5" data-roles="${item.roles}" data-nav-branch>
-          <button type="button" data-nav-toggle aria-expanded="${open ? "true" : "false"}" class="group relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium ${childActive ? "bg-[#FFF1E8] text-[#C2450F]" : "text-[#3C4658] hover:bg-[#F5F6F8]"}">
+          <button type="button" data-nav-toggle data-nav-href="${fallbackHref}" aria-expanded="${open ? "true" : "false"}" title="${item.name}" class="group relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium ${childActive ? "bg-[#FFF1E8] text-[#C2450F]" : "text-[#3C4658] hover:bg-[#F5F6F8]"}">
             ${childActive ? `<span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#F45C1D]"></span>` : ""}
             ${item.icon}
-            <span class="flex-1 truncate text-left">${item.name}</span>
+            <span data-nav-label class="flex-1 truncate text-left">${item.name}</span>
             <span data-nav-chevron class="${open ? "rotate-180 " : ""}${childActive ? "text-[#C2450F]" : "text-[#A2A9B4]"}">${icon.chevronDown}</span>
           </button>
           <div data-nav-children class="mt-0.5 space-y-0.5 ${open ? "" : "hidden"}">
@@ -164,7 +169,7 @@ function navList(active) {
     }
     const isActive = active === item.href;
     return `
-        <a href="${item.href}" data-roles="${item.roles}" class="mx-2 mb-0.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium ${isActive ? "bg-[#FFF1E8] text-[#F45C1D]" : "text-[#3C4658] hover:bg-[#F5F6F8]"}">${item.icon}<span>${item.name}</span></a>`;
+        <a href="${item.href}" data-roles="${item.roles}" title="${item.name}" class="mx-2 mb-0.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium ${isActive ? "bg-[#FFF1E8] text-[#F45C1D]" : "text-[#3C4658] hover:bg-[#F5F6F8]"}">${item.icon}<span data-nav-label>${item.name}</span></a>`;
   }).join("")).join("");
 }
 
@@ -183,13 +188,21 @@ function shell({ title, crumb, group, active, allow = "", detail = "", body }) {
   <link rel="stylesheet" href="css/switches.css" />
 </head>
 <body class="min-h-screen bg-[#F7F8FA] font-body text-[#202B49] antialiased" data-detail="${detail}" ${allow ? `data-allow="${allow}"` : ""}>
-  <aside class="fixed inset-y-0 left-0 z-40 hidden w-[260px] flex-col border-r border-[#E8EAEE] bg-white lg:flex">
-    <div class="flex h-16 items-center border-b border-[#F0F1F4] px-5">
-      <a href="dashboard.html"><img src="assets/boons-logo.png" alt="Boons" class="h-7 w-auto" /></a>
+  <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 hidden w-[260px] flex-col border-r border-[#E8EAEE] bg-white transition-[width] duration-300 lg:flex">
+    <div id="sidebar-brand" class="flex h-16 shrink-0 items-center border-b border-[#F0F1F4] px-5">
+      <a href="dashboard.html" class="inline-flex items-center">
+        <img data-sidebar-logo src="assets/boons-logo.png" alt="Boons" class="h-7 w-auto" />
+        <img data-sidebar-mark src="assets/boons-mark.png" alt="Boons" class="hidden h-7 w-7" />
+      </a>
     </div>
     <nav class="min-h-0 flex-1 overflow-y-auto pt-4">${navList(active)}</nav>
     <div class="border-t border-[#F0F1F4] p-3">
-      <p class="px-3 text-[10.5px] leading-relaxed text-[#A2A9B4]">Standalone UI export<br /><span class="text-[#C2C8D0]">Mock data · no live API</span></p>
+      <p data-sidebar-note class="mb-2 px-3 text-[10.5px] leading-relaxed text-[#A2A9B4]">Delivery operations console</p>
+      <button id="sidebar-collapse" type="button" class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[12.5px] font-medium text-[#8A93A0] transition-colors hover:bg-[#F5F6F8] hover:text-[#202B49]" aria-label="Collapse sidebar">
+        <span data-collapse-icon-close>${icon.panelClose}</span>
+        <span data-collapse-icon-open class="hidden">${icon.panelOpen}</span>
+        <span data-collapse-label>Collapse</span>
+      </button>
     </div>
   </aside>
   <div id="mobile-nav" class="fixed inset-0 z-50 hidden bg-black/30 lg:hidden">
@@ -201,7 +214,7 @@ function shell({ title, crumb, group, active, allow = "", detail = "", body }) {
       <nav class="pt-4">${navList(active)}</nav>
     </div>
   </div>
-  <div class="min-h-screen lg:pl-[260px]">
+  <div id="app-content" class="min-h-screen transition-[padding] duration-300 lg:pl-[260px]">
     <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[#E8EAEE] bg-white/85 px-4 backdrop-blur-xl lg:px-7">
       <button id="open-nav" type="button" class="rounded-xl px-2 py-2 lg:hidden" aria-label="Open navigation">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -243,24 +256,76 @@ function shell({ title, crumb, group, active, allow = "", detail = "", body }) {
             <button id="sign-out" type="button" class="mt-1 w-full rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 hover:bg-rose-50">Sign out</button>
           </div>
         </div>
-        <div id="delivery-dialog" class="absolute right-0 top-14 hidden w-[320px] rounded-2xl border border-[#E8EAEE] bg-white p-4 shadow-xl">
-          <p class="font-heading text-[15px] font-semibold">New delivery</p>
-          <p class="mt-1 text-[12px] text-[#8A93A0]">A preview request. It stays in this browser only.</p>
-          <form data-mock="Delivery saved in this preview" class="mt-3 space-y-2">
-            <input required placeholder="Customer" class="h-10 w-full rounded-xl border border-[#E3E6EB] px-3 text-[13px]" />
-            <input required placeholder="Drop-off address" class="h-10 w-full rounded-xl border border-[#E3E6EB] px-3 text-[13px]" />
-            <input type="date" aria-label="Pickup date" class="h-10 w-full rounded-xl border border-[#E3E6EB] px-3 text-[13px]" />
-            <input type="date" aria-label="Delivery date" class="h-10 w-full rounded-xl border border-[#E3E6EB] px-3 text-[13px]" />
-            <select aria-label="Fulfilment" class="h-10 w-full rounded-xl border border-[#E3E6EB] px-3 text-[13px]"><option value="standard">Standard</option><option value="catering">Catering</option><option value="on_demand">On demand</option><option value="scheduled">Scheduled</option></select>
-            <div class="flex justify-end gap-2 pt-1">
-              <button data-close type="button" class="h-9 rounded-xl px-3 text-[12.5px] text-[#5A6472]">Cancel</button>
-              <button class="h-9 rounded-xl bg-[#F45C1D] px-3 text-[12.5px] font-medium text-white" type="submit">Create</button>
-            </div>
-          </form>
-        </div>
       </div>
     </header>
     <main id="page-body" class="mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">${body}</main>
+  </div>
+  <div id="delivery-dialog" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index:100">
+    <button type="button" id="delivery-backdrop" class="absolute inset-0" style="background:rgba(0,0,0,0.4)" aria-label="Close dialog"></button>
+    <div role="dialog" aria-modal="true" aria-labelledby="new-delivery-title" class="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white shadow-xl" style="max-height:min(90vh,880px)">
+      <div class="overflow-y-auto p-5 sm:p-6">
+        <div class="mb-4">
+          <h2 id="new-delivery-title" class="font-heading text-[19px] font-semibold text-[#202B49]">Create delivery</h2>
+          <p class="mt-1 text-[12.5px] text-[#8A93A0]">A single delivery request. It starts as pending and can be batched into a trip by a dispatcher.</p>
+        </div>
+        <form id="delivery-form" data-mock="Delivery created in this preview" class="space-y-4" novalidate>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Organization <span class="text-[#F45C1D]">*</span></span>
+              <select name="organization_id" required class="${orgInput}"><option value="">Select organization</option>${BOONS.orgs.map((org) => `<option value="${org.id}">${org.name}</option>`).join("")}</select>
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Fulfilment method</span>
+              <select name="fulfillment" class="${orgInput}"><option value="standard">Standard</option><option value="catering">Catering</option><option value="on_demand">On Demand</option><option value="scheduled">Scheduled</option></select>
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Order ID <span class="text-[#F45C1D]">*</span></span>
+              <input name="order_id" required placeholder="ORD-90250" class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Order total <span class="text-[#F45C1D]">*</span></span>
+              <input name="order_total" type="number" min="0" step="0.01" required class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Customer name <span class="text-[#F45C1D]">*</span></span>
+              <input name="customer_name" required class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Customer phone <span class="text-[#F45C1D]">*</span></span>
+              <input name="customer_phone" required placeholder="+91 98111 20001" class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Customer email</span>
+              <input name="customer_email" type="email" class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">No of bags</span>
+              <input name="bags" type="number" min="0" value="1" class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5 sm:col-span-2">
+              <span class="text-[12px] font-medium text-[#5A6472]">Pickup address <span class="text-[#F45C1D]">*</span></span>
+              <input name="pickup_address" required class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5 sm:col-span-2">
+              <span class="text-[12px] font-medium text-[#5A6472]">Drop-off address <span class="text-[#F45C1D]">*</span></span>
+              <input name="dropoff_address" required class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5">
+              <span class="text-[12px] font-medium text-[#5A6472]">Tip</span>
+              <input name="tip" type="number" min="0" step="0.01" class="${orgInput}" />
+            </div>
+            <div class="block space-y-1.5 sm:col-span-2">
+              <span class="text-[12px] font-medium text-[#5A6472]">Order description</span>
+              <textarea name="description" rows="2" placeholder="Items and handling notes" class="w-full rounded-xl border border-[#E3E6EB] bg-white px-3 py-2 text-[13px] text-[#202B49] outline-none placeholder:text-[#A2A9B4] focus:border-[#F45C1D]"></textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 border-t border-[#F0F1F4] pt-4">
+            <button data-close type="button" class="h-10 rounded-xl border border-[#E3E6EB] bg-white px-4 text-[13px] font-medium text-[#202B49] hover:bg-[#F7F8FA]">Cancel</button>
+            <button class="h-10 rounded-xl bg-[#F45C1D] px-5 text-[13px] font-medium text-white hover:bg-[#E04F14]" type="submit">Create delivery</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
   <div id="confirm-dialog" class="fixed inset-0 z-[80] hidden items-center justify-center p-4">
     <button type="button" id="confirm-backdrop" class="absolute inset-0" style="background:rgba(32,43,73,0.35)" aria-label="Close"></button>
@@ -566,7 +631,6 @@ pages["organizations.html"] = shell({
     <tbody>${BOONS.orgs.map((org) => `<tr data-org="${org.id}" data-status="${org.status}" data-partner="${org.partner}" class="border-t border-[#F2F3F6]"><td class="px-4 py-3 pl-5 text-[13px] font-medium"><a class="hover:text-[#F45C1D]" href="organization.html?id=${org.id}">${org.name}</a><p class="mt-0.5 text-[11.5px] text-[#9AA2AE]">${org.email}</p></td><td class="px-4 py-3 text-[13px] text-[#5A6472]">${org.type}</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">${titleCase(org.partner)}</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">${org.phone}</td><td class="px-4 py-3">${pill(org.status)}</td><td class="px-4 py-3 pr-5 text-right"><button data-delete type="button" class="text-[12px] text-rose-600">Remove</button></td></tr>`).join("")}</tbody></table></div></div>`,
 });
 
-const orgInput = "h-10 w-full rounded-xl border border-[#E3E6EB] bg-white px-3 text-[13px] text-[#202B49] outline-none focus:border-[#F45C1D]";
 const formLabel = (label, required = false, hint = "") =>
   `<p class="mb-1.5 text-[12.5px] font-medium text-[#202B49]">${label}${required ? ' <span class="text-rose-500">*</span>' : ""}</p>${hint ? `<p class="mb-1.5 text-[11.5px] text-[#8A93A0]">${hint}</p>` : ""}`;
 const switchRow = (label, description = "", checked = false, name = "") => `
