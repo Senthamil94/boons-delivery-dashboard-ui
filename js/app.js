@@ -717,6 +717,7 @@
       icon.classList.toggle("is-active", active);
       icon.innerHTML = sortIconMarkup(active ? state.sortDir : null);
     });
+    enhanceDropdowns(pager);
   }
 
   function syncPagedTables(resetPage) {
@@ -860,8 +861,8 @@
 
     const trigger = document.createElement("button");
     trigger.type = "button";
-    trigger.className = "flex h-9 max-w-[280px] items-center gap-2 rounded-xl border border-[#E3E6EB] bg-white px-3 text-[12.5px] font-medium text-[#202B49] transition-colors duration-200 hover:border-[#D5D9E0] hover:bg-[#FBFAF8]";
-    trigger.innerHTML = `<svg class="h-4 w-4 shrink-0 text-[#8A93A0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg><span data-label class="truncate">${rangeLabel(selection)}</span><svg class="h-3.5 w-3.5 shrink-0 text-[#A2A9B4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m6 9 6 6 6-6"/></svg>`;
+    trigger.className = "boons-menu-trigger";
+    trigger.innerHTML = `<svg class="boons-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg><span data-label class="truncate">${rangeLabel(selection)}</span><span class="boons-select-caret">${selectCaretIcon()}</span>`;
     host.appendChild(trigger);
 
     const label = trigger.querySelector("[data-label]");
@@ -953,10 +954,11 @@
     }
 
     function openPanel() {
+      closeOpenDropdowns();
       closePanel();
       open = true;
       panel = document.createElement("div");
-      panel.className = "z-[80] w-auto overflow-hidden rounded-xl border border-[#E8EAEE] bg-white shadow-[0_18px_40px_-24px_rgba(32,43,73,0.4)]";
+      panel.className = "boons-popover boons-date-popover";
       panel.style.position = "fixed";
       panel.style.visibility = "hidden";
 
@@ -969,12 +971,9 @@
         const button = document.createElement("button");
         button.type = "button";
         const activeKey = custom ? "custom" : selection.preset;
-        button.className = `flex w-full items-center rounded-lg px-3 py-1.5 text-left text-[12.5px] transition-colors duration-150 ${
-          activeKey === preset.key
-            ? "bg-[#202B49] font-medium text-white"
-            : "text-[#273043] hover:bg-[#F3F4F6] hover:text-[#202B49]"
-        }`;
-        button.textContent = preset.label;
+        const selectedPreset = activeKey === preset.key;
+        button.className = `boons-menu-item${selectedPreset ? " is-selected" : ""}`;
+        button.innerHTML = `<span>${preset.label}</span><span class="boons-select-check">${selectCheckIcon()}</span>`;
         button.addEventListener("click", () => {
           if (preset.key === "custom") {
             custom = true;
@@ -1022,6 +1021,18 @@
       setSelection({ preset: defaultPreset, ...presetRange(defaultPreset) });
       closePanel();
     };
+
+    registerDropdown({
+      contains(target) {
+        return trigger.contains(target) || Boolean(panel && panel.contains(target));
+      },
+      close() {
+        closePanel();
+      },
+      reposition() {
+        positionPanel();
+      },
+    });
   }
 
   function bindFilters() {
@@ -1084,9 +1095,11 @@
         const root = button.closest(".overflow-hidden, .rounded-2xl, main") || document;
         root.querySelectorAll("[data-filter-status], [data-filter-partner], [data-filter-fulfillment]").forEach((select) => {
           select.value = "all";
+          select._boonsSyncLabel?.();
         });
         root.querySelectorAll("[data-filter-from], [data-filter-to]").forEach((input) => {
           input.value = "";
+          input._boonsSyncLabel?.();
         });
         root.querySelectorAll("[data-search]").forEach((input) => {
           input.value = "";
@@ -1218,11 +1231,17 @@
     });
     document.querySelectorAll("[data-field-value]").forEach((node) => {
       const key = node.getAttribute("data-field-value");
-      if (record[key] != null) node.value = record[key];
+      if (record[key] != null) {
+        node.value = record[key];
+        node._boonsSyncLabel?.();
+      }
     });
     document.querySelectorAll("[data-field-select]").forEach((node) => {
       const key = node.getAttribute("data-field-select");
-      if (record[key] != null) node.value = record[key];
+      if (record[key] != null) {
+        node.value = record[key];
+        node._boonsSyncLabel?.();
+      }
     });
     if (kind === "drivers") {
       const title = document.querySelector("[data-driver-title]");
@@ -1364,7 +1383,10 @@
       host._syncMultiSelect = sync;
 
       trigger.addEventListener("click", () => {
+        const opening = menu.classList.contains("hidden");
+        if (opening) closeOpenDropdowns();
         menu.classList.toggle("hidden");
+        if (!menu.classList.contains("hidden")) placePopover(menu, trigger);
       });
 
       host.querySelectorAll("[data-multi-option]").forEach((option) => {
@@ -1383,8 +1405,48 @@
       });
 
       document.addEventListener("mousedown", (event) => {
-        if (!host.contains(event.target)) menu.classList.add("hidden");
+        if (!host.contains(event.target) && !menu.contains(event.target)) menu.classList.add("hidden");
       });
+      registerDropdown({
+        menu,
+        contains(target) {
+          return host.contains(target) || menu.contains(target);
+        },
+        close() {
+          menu.classList.add("hidden");
+        },
+        reposition() {
+          if (!menu.classList.contains("hidden")) placePopover(menu, trigger);
+        },
+      });
+      if (menu.querySelectorAll("[data-multi-option]").length > 8 && !menu.querySelector("[data-multi-search]")) {
+        const search = document.createElement("input");
+        search.type = "search";
+        search.setAttribute("data-multi-search", "");
+        search.className = "boons-select-search";
+        search.placeholder = "Search";
+        search.setAttribute("aria-label", "Search options");
+        search.addEventListener("input", () => {
+          const query = search.value.trim().toLowerCase();
+          let visible = 0;
+          host.querySelectorAll("[data-multi-option]").forEach((option) => {
+            const match = !query || option.textContent.toLowerCase().includes(query);
+            option.hidden = !match;
+            if (match) visible += 1;
+          });
+          let empty = menu.querySelector("[data-multi-empty]");
+          if (!empty) {
+            empty = document.createElement("p");
+            empty.setAttribute("data-multi-empty", "");
+            empty.className = "boons-select-empty";
+            empty.textContent = "No matches";
+            menu.appendChild(empty);
+          }
+          empty.hidden = visible !== 0;
+        });
+        search.addEventListener("keydown", (event) => event.stopPropagation());
+        menu.prepend(search);
+      }
     });
   }
 
@@ -1456,6 +1518,395 @@
     syncScheduledFields();
   }
 
+  function selectCaretIcon() {
+    return '<svg viewBox="0 0 15 15" aria-hidden="true"><path fill="currentColor" d="M4.2 5.4h6.6L7.5 10z"/></svg>';
+  }
+
+  function selectCheckIcon() {
+    return '<svg viewBox="0 0 15 15" aria-hidden="true"><path d="M11.5 3.5 6.2 10.1 3.4 7.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  const dropdownRegistry = [];
+  let dropdownGuardsBound = false;
+
+  function registerDropdown(entry) {
+    dropdownRegistry.push(entry);
+    return entry;
+  }
+
+  function closeOpenDropdowns(except) {
+    dropdownRegistry.forEach((entry) => {
+      if (entry !== except) entry.close();
+    });
+  }
+
+  function bindDropdownGuards() {
+    if (dropdownGuardsBound) return;
+    dropdownGuardsBound = true;
+    document.addEventListener("mousedown", (event) => {
+      dropdownRegistry.forEach((entry) => {
+        if (!entry.contains(event.target)) entry.close();
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeOpenDropdowns();
+    });
+    window.addEventListener("resize", () => {
+      dropdownRegistry.forEach((entry) => entry.reposition?.());
+    });
+    window.addEventListener("scroll", (event) => {
+      dropdownRegistry.forEach((entry) => {
+        if (entry.menu && (event.target === entry.menu || entry.menu.contains(event.target))) return;
+        entry.reposition?.();
+      });
+    }, true);
+    const orphanObserver = new MutationObserver(() => {
+      document.querySelectorAll(".boons-select-menu").forEach((menu) => {
+        if (menu._boonsSelect && !menu._boonsSelect.isConnected) menu.remove();
+      });
+    });
+    orphanObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function placePopover(popover, anchor) {
+    const rect = anchor.getBoundingClientRect();
+    const isDate = popover.classList.contains("boons-date-popover");
+    popover.style.position = "fixed";
+    popover.style.zIndex = "130";
+    popover.style.right = "auto";
+    popover.style.bottom = "auto";
+    if (isDate) {
+      popover.style.width = "max-content";
+      popover.style.minWidth = "0";
+      popover.style.maxWidth = "calc(100vw - 16px)";
+    } else {
+      popover.style.width = "max-content";
+      popover.style.minWidth = `${Math.max(128, Math.round(rect.width))}px`;
+      popover.style.maxWidth = "min(320px, calc(100vw - 16px))";
+    }
+    const width = popover.offsetWidth || rect.width;
+    const height = popover.offsetHeight || 240;
+    let top = rect.bottom + 4;
+    let above = false;
+    if (top + height > window.innerHeight - 8 && rect.top > height + 12) {
+      top = rect.top - 4 - height;
+      above = true;
+    }
+    let left = rect.left;
+    if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - 8 - width);
+    popover.style.top = `${Math.max(8, top)}px`;
+    popover.style.left = `${Math.max(8, left)}px`;
+    popover.classList.toggle("is-above", above);
+  }
+
+  function parseISODate(value) {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, (month || 1) - 1, day || 1);
+  }
+
+  function toISODate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  function enhanceSelect(select) {
+    if (!(select instanceof HTMLSelectElement) || select.dataset.boonsSelect === "ready") return;
+    select.dataset.boonsSelect = "ready";
+    const wrap = document.createElement("span");
+    wrap.className = "boons-select";
+    if (select.classList.contains("w-full")) wrap.classList.add("is-block");
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "boons-menu-trigger boons-select-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    if (select.getAttribute("aria-label")) trigger.setAttribute("aria-label", select.getAttribute("aria-label"));
+    const value = document.createElement("span");
+    value.className = "boons-select-value";
+    const caret = document.createElement("span");
+    caret.className = "boons-select-caret";
+    caret.innerHTML = selectCaretIcon();
+    trigger.append(value, caret);
+    wrap.appendChild(trigger);
+
+    const menu = document.createElement("div");
+    menu.className = "boons-popover boons-select-menu";
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+    menu._boonsSelect = select;
+    document.body.appendChild(menu);
+
+    let activeIndex = 0;
+
+    function visibleItems() {
+      return Array.from(menu.querySelectorAll(".boons-menu-item")).filter((item) => !item.hidden);
+    }
+
+    function setActive(index) {
+      const items = visibleItems();
+      if (!items.length) return;
+      activeIndex = (index + items.length) % items.length;
+      items.forEach((item, itemIndex) => item.classList.toggle("is-active", itemIndex === activeIndex));
+      items[activeIndex].scrollIntoView({ block: "nearest" });
+    }
+
+    function syncLabel() {
+      const selected = select.options[select.selectedIndex];
+      value.textContent = selected ? selected.textContent.trim() : "";
+      trigger.disabled = select.disabled;
+      wrap.classList.toggle("is-disabled", select.disabled);
+    }
+
+    function renderMenu() {
+      menu.innerHTML = "";
+      const list = Array.from(select.options);
+      if (list.length > 8) {
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "boons-select-search";
+        search.placeholder = "Search";
+        search.setAttribute("aria-label", "Search options");
+        search.addEventListener("click", (event) => event.stopPropagation());
+        search.addEventListener("input", () => {
+          const query = search.value.trim().toLowerCase();
+          let shown = 0;
+          menu.querySelectorAll(".boons-menu-item").forEach((item) => {
+            const match = !query || item.textContent.toLowerCase().includes(query);
+            item.hidden = !match;
+            if (match) shown += 1;
+          });
+          const empty = menu.querySelector(".boons-select-empty");
+          if (empty) empty.hidden = shown !== 0;
+          if (shown) setActive(0);
+        });
+        search.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setActive(0);
+            trigger.focus();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            close();
+            trigger.focus();
+          }
+        });
+        menu.appendChild(search);
+      }
+      list.forEach((option, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "boons-menu-item";
+        item.setAttribute("role", "option");
+        item.disabled = option.disabled;
+        const selected = index === select.selectedIndex;
+        item.classList.toggle("is-selected", selected);
+        item.setAttribute("aria-selected", selected ? "true" : "false");
+        item.innerHTML = `<span></span><span class="boons-select-check">${selectCheckIcon()}</span>`;
+        item.querySelector("span").textContent = option.textContent.trim();
+        item.addEventListener("click", () => choose(index));
+        menu.appendChild(item);
+      });
+      const empty = document.createElement("p");
+      empty.className = "boons-select-empty";
+      empty.textContent = "No matches";
+      empty.hidden = true;
+      menu.appendChild(empty);
+      const items = visibleItems();
+      const selectedVisible = items.findIndex((item) => item.classList.contains("is-selected"));
+      activeIndex = selectedVisible >= 0 ? selectedVisible : 0;
+      items.forEach((item, itemIndex) => item.classList.toggle("is-active", itemIndex === activeIndex));
+    }
+
+    function choose(index) {
+      select.selectedIndex = index;
+      syncLabel();
+      close();
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function open() {
+      if (select.disabled) return;
+      closeOpenDropdowns(entry);
+      renderMenu();
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      wrap.classList.add("is-open");
+      placePopover(menu, trigger);
+      const search = menu.querySelector(".boons-select-search");
+      if (search) search.focus();
+    }
+
+    function close() {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      wrap.classList.remove("is-open");
+    }
+
+    const entry = registerDropdown({
+      menu,
+      contains(target) {
+        return wrap.contains(target) || menu.contains(target);
+      },
+      close,
+      reposition() {
+        if (!menu.hidden) placePopover(menu, trigger);
+      },
+    });
+
+    trigger.addEventListener("click", () => {
+      if (menu.hidden) open();
+      else close();
+    });
+    trigger.addEventListener("keydown", (event) => {
+      const items = visibleItems();
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (menu.hidden) open();
+        else setActive(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (menu.hidden) open();
+        else if (items[activeIndex] && !items[activeIndex].disabled) items[activeIndex].click();
+      } else if (event.key === "Escape") {
+        close();
+      } else if (event.key === "Home" && !menu.hidden) {
+        event.preventDefault();
+        setActive(0);
+      } else if (event.key === "End" && !menu.hidden) {
+        event.preventDefault();
+        setActive(items.length - 1);
+      } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        const query = event.key.toLowerCase();
+        const list = Array.from(select.options);
+        const after = list.findIndex((option, index) => index > select.selectedIndex && option.textContent.trim().toLowerCase().startsWith(query));
+        const first = list.findIndex((option) => option.textContent.trim().toLowerCase().startsWith(query));
+        const next = after >= 0 ? after : first;
+        if (next >= 0) choose(next);
+      }
+    });
+
+    const fieldLabel = select.closest("label");
+    if (fieldLabel) {
+      fieldLabel.addEventListener("click", (event) => {
+        if (trigger.contains(event.target)) return;
+        event.preventDefault();
+        trigger.focus();
+        if (menu.hidden) open();
+      });
+    }
+
+    select.addEventListener("change", syncLabel);
+    select._boonsSyncLabel = syncLabel;
+    syncLabel();
+  }
+
+  function enhanceDateInput(input) {
+    if (!(input instanceof HTMLInputElement) || input.dataset.boonsDate === "ready") return;
+    input.dataset.boonsDate = "ready";
+    const wrap = document.createElement("span");
+    wrap.className = "boons-select";
+    if (input.classList.contains("w-full")) wrap.classList.add("is-block");
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    input.tabIndex = -1;
+    input.setAttribute("aria-hidden", "true");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "boons-menu-trigger boons-select-trigger";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-label", input.getAttribute("aria-label") || "Choose date");
+    const value = document.createElement("span");
+    value.className = "boons-select-value";
+    const caret = document.createElement("span");
+    caret.className = "boons-select-caret";
+    caret.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>';
+    trigger.append(value, caret);
+    wrap.appendChild(trigger);
+
+    let panel = null;
+    let month = input.value ? startOfMonth(parseISODate(input.value)) : startOfMonth(new Date());
+
+    function syncLabel() {
+      if (input.value) {
+        value.textContent = parseISODate(input.value).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        value.classList.remove("is-placeholder");
+      } else {
+        value.textContent = "mm/dd/yyyy";
+        value.classList.add("is-placeholder");
+      }
+      trigger.setAttribute("aria-label", value.textContent);
+      trigger.disabled = input.disabled;
+      wrap.classList.toggle("is-disabled", input.disabled);
+    }
+
+    function close() {
+      panel?.remove();
+      panel = null;
+      trigger.setAttribute("aria-expanded", "false");
+      wrap.classList.remove("is-open");
+    }
+
+    function open(keepMonth) {
+      if (input.disabled) return;
+      closeOpenDropdowns(entry);
+      panel?.remove();
+      if (!keepMonth) month = input.value ? startOfMonth(parseISODate(input.value)) : (month || startOfMonth(new Date()));
+      panel = document.createElement("div");
+      panel.className = "boons-popover boons-date-popover";
+      const selected = input.value ? { from: parseISODate(input.value), to: parseISODate(input.value) } : null;
+      panel.appendChild(createMonthCalendar(month, selected, (day) => {
+        input.value = toISODate(day);
+        syncLabel();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        close();
+      }, {
+        onMonthChange(next) {
+          month = startOfMonth(next);
+          open(true);
+        },
+      }));
+      document.body.appendChild(panel);
+      trigger.setAttribute("aria-expanded", "true");
+      wrap.classList.add("is-open");
+      placePopover(panel, trigger);
+    }
+
+    const entry = registerDropdown({
+      contains(target) {
+        return wrap.contains(target) || Boolean(panel && panel.contains(target));
+      },
+      close,
+      reposition() {
+        if (panel) placePopover(panel, trigger);
+      },
+    });
+
+    trigger.addEventListener("click", () => {
+      if (panel) close();
+      else open();
+    });
+    input._boonsSyncLabel = syncLabel;
+    syncLabel();
+  }
+
+  function enhanceDropdowns(root) {
+    bindDropdownGuards();
+    const scope = root instanceof Element || root instanceof Document ? root : document;
+    scope.querySelectorAll("select").forEach(enhanceSelect);
+    scope.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     applyRole();
     bindChrome();
@@ -1468,5 +1919,6 @@
     bindDriverForm();
     bindUserForm();
     fillDetail();
+    enhanceDropdowns(document);
   });
 })();
