@@ -603,7 +603,7 @@
     if (table.hasAttribute("data-sort-wired")) return;
     Array.from(table.tHead.rows[0].cells).forEach((header, index) => {
       const label = header.textContent.replace(/\s+/g, " ").trim();
-      if (!label) return;
+      if (!label || header.getAttribute("data-sort") === "false") return;
       header.setAttribute("data-sort-label", label.toLowerCase());
       header.classList.add("boons-sortable");
       header.setAttribute("aria-sort", "none");
@@ -1907,6 +1907,339 @@
     scope.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
   }
 
+  function bindUpdateDelivery() {
+    const dialog = document.getElementById("update-delivery-dialog");
+    const form = document.getElementById("update-delivery-form");
+    if (!dialog || !form) return;
+    const edits = new Map();
+    const viewStatuses = new Set(["completed", "auto_cancel", "pickup", "picked_up", "in_progress", "trip_created"]);
+    const fromList = {
+      pending: "initiated",
+      assigned: "pickup",
+      picked_up: "picked_up",
+      in_progress: "in_progress",
+      delivered: "completed",
+      completed: "completed",
+      canceled: "cancelled",
+      cancelled: "cancelled",
+      failed: "delayed",
+      returned: "returned",
+    };
+    const toList = {
+      initiated: "pending",
+      trip_created: "assigned",
+      pickup: "assigned",
+      picked_up: "picked_up",
+      in_progress: "in_progress",
+      completed: "delivered",
+      cancelled: "canceled",
+      auto_cancel: "canceled",
+      delayed: "failed",
+      returned: "returned",
+    };
+    const field = (key) => form.querySelector(`[data-upd-input="${key}"]`);
+    const slot = (key) => form.querySelector(`[data-upd="${key}"]`);
+
+    function setValue(key, value) {
+      const node = field(key);
+      if (!node) return;
+      node.value = value == null ? "" : String(value);
+      if (typeof node._boonsSyncLabel === "function") node._boonsSyncLabel();
+    }
+
+    function applyMode(status) {
+      const viewOnly = viewStatuses.has(status);
+      const lockFields = viewOnly || status !== "initiated";
+      form.querySelectorAll("[data-upd-input]").forEach((node) => {
+        const key = node.getAttribute("data-upd-input");
+        if (key === "orderId" || key === "pickupNotes") node.disabled = true;
+        else if (key === "status") node.disabled = viewOnly;
+        else node.disabled = lockFields;
+        if (typeof node._boonsSyncLabel === "function") node._boonsSyncLabel();
+      });
+      slot("cancel")?.classList.toggle("hidden", viewOnly);
+      slot("save")?.classList.toggle("hidden", viewOnly);
+    }
+
+    function recordFor(row) {
+      const code = row.cells[0].textContent.replace(/\s+/g, " ").trim();
+      if (edits.has(code)) return { ...edits.get(code), row };
+      const delivery = (window.BOONS?.deliveries || []).find((item) => item.code === code) || {};
+      const tripCode = delivery.trip && delivery.trip !== "—" ? delivery.trip : "";
+      const trip = tripCode ? (window.BOONS.trips || []).find((item) => item.code === tripCode) : null;
+      const org = (window.BOONS.orgs || []).find((item) => item.id === delivery.orgId);
+      const names = String(delivery.customer || row.cells[1].textContent).trim().split(/\s+/);
+      const first = names[0] || "Customer";
+      const last = names.slice(1).join(" ") || "Guest";
+      const digits = code.replace(/\D/g, "").padStart(4, "0").slice(-4);
+      const created = delivery.created ? new Date(delivery.created) : null;
+      const pickupOrigin = trip && trip.route ? trip.route.split("→")[0].trim() : (org ? org.name : "Store");
+      return {
+        code,
+        deliveryId: code.toUpperCase(),
+        tripId: tripCode ? tripCode.replace(/^TRP-/i, "").slice(-8).toUpperCase() : "—",
+        status: fromList[row.getAttribute("data-status")] || "initiated",
+        pickup: `${pickupOrigin}, Bengaluru`,
+        fulfillment: trip && trip.fulfillment === "catering" ? "catering" : "standard",
+        pickupDate: created && !Number.isNaN(created.getTime())
+          ? `${String(created.getMonth() + 1).padStart(2, "0")}-${String(created.getDate()).padStart(2, "0")}-${created.getFullYear()}`
+          : "11-21-2026",
+        timeSlot: "30 mins",
+        pickupNotes: "Collect the order from the counter.",
+        dropoff: delivery.address || row.cells[3].textContent.replace(/\s+/g, " ").trim(),
+        first,
+        last,
+        apartment: String(Number(digits.slice(0, 2)) || 12),
+        phone: `9845${digits}01`.slice(0, 10),
+        deliveryNotes: "Hand the order to the customer.",
+        email: `${first}.${last}`.toLowerCase().replace(/[^a-z.]+/g, "") + "@example.com",
+        bags: String((Number(digits) % 4) + 1),
+        total: String(180 + (Number(digits) % 220)),
+        tip: String((Number(digits) % 3) * 10),
+        description: `Prepared order for ${first} ${last}.`,
+        fallback: (row.getAttribute("data-partner") || delivery.partner || "boons") !== "boons",
+        row,
+      };
+    }
+
+    function openUpdate(row) {
+      const record = recordFor(row);
+      form._deliveryRow = row;
+      form._deliveryCode = record.code;
+      slot("deliveryId").textContent = record.deliveryId;
+      slot("tripId").textContent = record.tripId;
+      ["status", "pickup", "fulfillment", "pickupDate", "timeSlot", "pickupNotes", "dropoff", "first", "last", "apartment", "phone", "deliveryNotes", "email", "bags", "total", "tip", "description"].forEach((key) => {
+        setValue(key, record[key]);
+      });
+      setValue("orderId", record.code);
+      slot("fallback").classList.toggle("hidden", !record.fallback);
+      slot("error").classList.add("hidden");
+      slot("error").textContent = "";
+      applyMode(record.status);
+      dialog.classList.remove("hidden");
+      dialog.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeUpdate() {
+      dialog.classList.add("hidden");
+      dialog.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    field("status")?.addEventListener("change", () => applyMode(field("status").value));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const status = field("status").value;
+      const error = slot("error");
+      const showError = (message) => {
+        error.textContent = message;
+        error.classList.remove("hidden");
+      };
+      error.classList.add("hidden");
+      if (status === "initiated") {
+        const missing = ["pickup", "dropoff", "first", "last", "phone", "email", "total", "description"].some((key) => !field(key).value.trim());
+        if (missing) {
+          showError("Fill every required field before updating the request.");
+          return;
+        }
+        if (!/^\d{10}$/.test(field("phone").value.trim())) {
+          showError("Phone Number Should Have 10 Digits");
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field("email").value.trim())) {
+          showError("Invalid email format");
+          return;
+        }
+        const bags = field("bags").value.trim();
+        if (bags && (!/^\d{1,2}$/.test(bags) || Number(bags) < 1 || Number(bags) > 50)) {
+          showError("No. of Bags should be between 1 - 50");
+          return;
+        }
+      }
+      const row = form._deliveryRow;
+      const saved = {
+        code: form._deliveryCode,
+        deliveryId: slot("deliveryId").textContent,
+        tripId: slot("tripId").textContent,
+        status,
+        pickup: field("pickup").value.trim(),
+        fulfillment: field("fulfillment").value,
+        pickupDate: field("pickupDate").value.trim(),
+        timeSlot: field("timeSlot").value,
+        pickupNotes: field("pickupNotes").value,
+        dropoff: field("dropoff").value.trim(),
+        first: field("first").value.trim(),
+        last: field("last").value.trim(),
+        apartment: field("apartment").value.trim(),
+        phone: field("phone").value.trim(),
+        deliveryNotes: field("deliveryNotes").value.trim(),
+        email: field("email").value.trim(),
+        bags: field("bags").value.trim(),
+        total: field("total").value.trim(),
+        tip: field("tip").value.trim(),
+        description: field("description").value.trim(),
+        fallback: !slot("fallback").classList.contains("hidden"),
+      };
+      edits.set(form._deliveryCode, saved);
+      if (row) {
+        row.cells[1].textContent = `${saved.first} ${saved.last}`.trim();
+        row.cells[3].textContent = saved.dropoff;
+        const listStatus = toList[status] || status;
+        row.setAttribute("data-status", listStatus);
+        row.cells[5].innerHTML = window.boonsPill(listStatus);
+      }
+      toast("Delivery details have been updated!");
+      closeUpdate();
+    });
+
+    dialog.querySelectorAll("[data-update-close]").forEach((button) => button.addEventListener("click", closeUpdate));
+    document.getElementById("update-delivery-backdrop")?.addEventListener("click", closeUpdate);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !dialog.classList.contains("hidden")) closeUpdate();
+    });
+    document.querySelectorAll("#deliveries-table [data-delivery-view]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const row = button.closest("tr");
+        if (row) openUpdate(row);
+      });
+    });
+    const historyDialog = document.getElementById("delivery-history-dialog");
+    const infoBody = document.getElementById("hist-info-body");
+    const trackBody = document.getElementById("hist-track-body");
+
+    function showHistoryTab(name) {
+      if (!historyDialog) return;
+      historyDialog.querySelectorAll("[data-hist-tab]").forEach((button) => {
+        button.classList.toggle("is-active", button.getAttribute("data-hist-tab") === name);
+      });
+      historyDialog.querySelectorAll("[data-hist-panel]").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.getAttribute("data-hist-panel") !== name);
+      });
+    }
+
+    function historyStamp(date) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const hour24 = date.getHours();
+      const hour = hour24 % 12 || 12;
+      const pad = (value) => String(value).padStart(2, "0");
+      const suffix = hour24 >= 12 ? "PM" : "AM";
+      return `${months[date.getMonth()]} ${pad(date.getDate())} ${date.getFullYear()} ${pad(hour)}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${suffix}`;
+    }
+
+    function historyClock(date) {
+      const hour24 = date.getHours();
+      const hour = hour24 % 12 || 12;
+      const pad = (value) => String(value).padStart(2, "0");
+      return `${pad(hour)}:${pad(date.getMinutes())} ${hour24 >= 12 ? "PM" : "AM"}`;
+    }
+
+    function historyWords(value) {
+      const text = String(value || "").replace(/_/g, " ");
+      return text.replace(/\b\w/g, (letter) => letter.toUpperCase());
+    }
+
+    function addInfoRow(label, value) {
+      const row = document.createElement("tr");
+      const name = document.createElement("td");
+      const detail = document.createElement("td");
+      name.textContent = label;
+      detail.textContent = value == null || value === "" ? "None" : String(value);
+      row.append(name, detail);
+      infoBody.appendChild(row);
+    }
+
+    function openHistory(row) {
+      if (!historyDialog || !infoBody || !trackBody) return;
+      const code = row.cells[0].textContent.replace(/\s+/g, " ").trim();
+      const saved = edits.get(code);
+      const delivery = (window.BOONS?.deliveries || []).find((item) => item.code === code) || {};
+      const tripCode = delivery.trip && delivery.trip !== "—" ? delivery.trip : "";
+      const trip = tripCode ? (window.BOONS.trips || []).find((item) => item.code === tripCode) : null;
+      const org = (window.BOONS.orgs || []).find((item) => item.id === delivery.orgId);
+      const names = String(saved ? `${saved.first} ${saved.last}` : (delivery.customer || row.cells[1].textContent)).trim().split(/\s+/);
+      const first = names[0] || "Customer";
+      const last = names.slice(1).join(" ") || "Guest";
+      const digits = code.replace(/\D/g, "").padStart(4, "0").slice(-4);
+      const created = delivery.created ? new Date(delivery.created) : new Date();
+      const pickupAt = new Date(created.getTime() + 15 * 60 * 1000);
+      const slotEnd = new Date(created.getTime() + 30 * 60 * 1000);
+      const pickupOrigin = saved?.pickup || `${trip && trip.route ? trip.route.split("→")[0].trim() : (org ? org.name : "Store")}, Bengaluru`;
+      const listStatus = row.getAttribute("data-status") || delivery.status || "pending";
+      const chains = {
+        pending: ["initiated"],
+        assigned: ["initiated", "trip_created", "pickup"],
+        picked_up: ["initiated", "trip_created", "pickup", "picked_up"],
+        in_progress: ["initiated", "trip_created", "pickup", "picked_up", "in_progress"],
+        delivered: ["initiated", "trip_created", "pickup", "picked_up", "in_progress", "completed"],
+        completed: ["initiated", "trip_created", "pickup", "picked_up", "in_progress", "completed"],
+        canceled: ["initiated", "cancelled"],
+        returned: ["initiated", "trip_created", "pickup", "picked_up", "returned"],
+        failed: ["initiated", "delayed"],
+      };
+      const sources = ["Web", "System", "App"];
+      infoBody.replaceChildren();
+      addInfoRow("Trip Id", tripCode ? tripCode.replace(/^TRP-/i, "").slice(-8).toUpperCase() : "-");
+      addInfoRow("Order Id", code);
+      addInfoRow("Delivery Tracking ID", (delivery.id || `trk_${code}`).toUpperCase());
+      addInfoRow("Request Type", trip && trip.fulfillment === "scheduled" ? "Scheduled" : "Realtime");
+      addInfoRow("Pickup Address", pickupOrigin);
+      addInfoRow("Pickup Time", historyStamp(pickupAt));
+      addInfoRow("Delivery Apartment Number", saved?.apartment || String(Number(digits.slice(0, 2)) || 12));
+      addInfoRow("Delivery Address", saved?.dropoff || delivery.address || row.cells[3].textContent.replace(/\s+/g, " ").trim());
+      addInfoRow("Customer Name", `${first} ${last}`.trim());
+      addInfoRow("Customer Phone No.", saved?.phone || `9845${digits}01`.slice(0, 10));
+      addInfoRow("Delivery Schedule Time Slot", `${historyClock(created)} - ${historyClock(slotEnd)}`);
+      addInfoRow("No of Bags", saved?.bags || String((Number(digits) % 4) + 1));
+      addInfoRow("Order Description", saved?.description || `Prepared order for ${first} ${last}.`);
+      addInfoRow("Delivery Description", saved?.deliveryNotes || "Hand the order to the customer.");
+      if (trip) addInfoRow("Trip Status", historyWords(trip.status === "canceled" ? "cancelled" : trip.status).replace("Cancelled", "Canceled"));
+      trackBody.replaceChildren();
+      (chains[listStatus] || ["initiated"]).forEach((status, index) => {
+        const when = new Date(created.getTime() + index * 8 * 60 * 1000);
+        const line = document.createElement("tr");
+        ["status", "when", "source"].forEach((key) => {
+          const cell = document.createElement("td");
+          if (key === "status") cell.textContent = historyWords(status === "cancelled" ? "canceled" : status);
+          else if (key === "when") cell.textContent = historyStamp(when);
+          else cell.textContent = sources[Math.min(index, sources.length - 1)];
+          line.appendChild(cell);
+        });
+        trackBody.appendChild(line);
+      });
+      showHistoryTab("track");
+      historyDialog.classList.remove("hidden");
+      historyDialog.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeHistory() {
+      if (!historyDialog) return;
+      historyDialog.classList.add("hidden");
+      historyDialog.classList.remove("flex");
+      if (!dialog || dialog.classList.contains("hidden")) document.body.style.overflow = "";
+    }
+
+    historyDialog?.querySelectorAll("[data-hist-tab]").forEach((button) => {
+      button.addEventListener("click", () => showHistoryTab(button.getAttribute("data-hist-tab")));
+    });
+    historyDialog?.querySelectorAll("[data-history-close]").forEach((button) => button.addEventListener("click", closeHistory));
+    document.getElementById("delivery-history-backdrop")?.addEventListener("click", closeHistory);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && historyDialog && !historyDialog.classList.contains("hidden")) closeHistory();
+    });
+    document.querySelectorAll("#deliveries-table [data-delivery-history]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const row = button.closest("tr");
+        if (row) openHistory(row);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     applyRole();
     bindChrome();
@@ -1919,6 +2252,7 @@
     bindDriverForm();
     bindUserForm();
     fillDetail();
+    bindUpdateDelivery();
     enhanceDropdowns(document);
   });
 })();

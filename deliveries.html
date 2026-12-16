@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/switches.css" />
-  <link rel="stylesheet" href="css/boons-theme.css?v=6" />
+  <link rel="stylesheet" href="css/boons-theme.css?v=15" />
 </head>
 <body class="min-h-screen bg-[#F7F8FA] font-body text-[#202B49] antialiased" data-detail="" >
   <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 hidden w-[260px] flex-col border-r border-[#E8EAEE] bg-white transition-[width] duration-300 lg:flex">
@@ -179,8 +179,7 @@
           </div>
         </div>
       </div>
-      <div class="overflow-x-auto"><table id="deliveries-table" class="w-full min-w-[860px] text-left"><thead><tr class="border-y border-[#EFF1F4] bg-[#FAFBFC]"><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Code</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Organization</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Customer</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Address</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Trip</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Partner</th><th class="px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] first:pl-5">Status</th></tr></thead>
-      <tbody><tr data-org="org_bluebottle" data-status="in_progress" data-partner="boons" data-created="2026-11-21T10:40:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10421</td><td class="px-4 py-3 text-[13px]">Blue Bottle Coffee</td><td class="px-4 py-3 text-[13px]">Anita Rao</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">12th Main, Indiranagar</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">TRP-8F2A91C4</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Boons</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200/70"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>In progress</span></td></tr><tr data-org="org_bluebottle" data-status="picked_up" data-partner="boons" data-created="2026-11-21T10:42:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10422</td><td class="px-4 py-3 text-[13px]">Blue Bottle Coffee</td><td class="px-4 py-3 text-[13px]">Rahul Menon</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">100 Feet Road, Indiranagar</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">TRP-8F2A91C4</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Boons</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200/70"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>Picked up</span></td></tr><tr data-org="org_verde" data-status="pending" data-partner="boons" data-created="2026-11-21T09:15:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10488</td><td class="px-4 py-3 text-[13px]">Verde Grocers</td><td class="px-4 py-3 text-[13px]">Sneha Kapoor</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">27th Main, HSR Layout</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">—</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Boons</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200/70"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Pending</span></td></tr><tr data-org="org_maison" data-status="assigned" data-partner="doordash" data-created="2026-11-21T09:20:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10502</td><td class="px-4 py-3 text-[13px]">Maison Bakehouse</td><td class="px-4 py-3 text-[13px]">Cafe Noir</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">ITPL Main Road, Whitefield</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">TRP-4C90AA17</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Doordash</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-sky-50 text-sky-700 ring-sky-200/70"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Assigned</span></td></tr><tr data-org="org_kestrel" data-status="delivered" data-partner="uber_eats" data-created="2026-11-20T08:30:00+05:30" data-bucket="week" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10544</td><td class="px-4 py-3 text-[13px]">Kestrel Pharmacy</td><td class="px-4 py-3 text-[13px]">Dr. Iyer</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">4th Block, Jayanagar</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">TRP-77E3B2F8</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Uber Eats</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200/70"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Delivered</span></td></tr><tr data-org="org_saffron" data-status="canceled" data-partner="postmates" data-created="2026-11-21T06:05:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="px-4 py-3 pl-5 font-mono text-[12px]">DEL-10590</td><td class="px-4 py-3 text-[13px]">Saffron Kitchen</td><td class="px-4 py-3 text-[13px]">North Gate</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">Outer Ring Road, Bellandur</td><td class="px-4 py-3 font-mono text-[12px] text-[#5A6472]">TRP-9A64E1D5</td><td class="px-4 py-3 text-[13px] capitalize text-[#5A6472]">Postmates</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-rose-50 text-rose-700 ring-rose-200/70"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Canceled</span></td></tr></tbody></table></div>
+      <div class="overflow-x-auto"><table id="deliveries-table" class="w-full text-left" style="min-width:1180px"><thead><tr class="border-y border-[#EFF1F4] bg-[#FAFBFC]"><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] pl-5">Order ID</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Customer Name</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Order Date</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Drop-off address</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Trip Id</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Status</th><th class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Partner</th><th data-sort="false" class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0]">Delivery history</th><th data-sort="false" class="whitespace-nowrap px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#8A93A0] pr-5">View/Edit</th></tr></thead><tbody><tr data-org="org_bluebottle" data-status="in_progress" data-partner="boons" data-created="2026-11-21T10:40:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10421</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">Anita Rao</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">21 Nov, 10:40 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">12th Main, Indiranagar</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">8F2A91C4</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200/70"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>In progress</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Boons</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10421" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10421" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr><tr data-org="org_bluebottle" data-status="picked_up" data-partner="boons" data-created="2026-11-21T10:42:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10422</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">Rahul Menon</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">21 Nov, 10:42 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">100 Feet Road, Indiranagar</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">8F2A91C4</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200/70"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>Picked up</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Boons</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10422" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10422" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr><tr data-org="org_verde" data-status="pending" data-partner="boons" data-created="2026-11-21T09:15:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10488</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">Sneha Kapoor</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">21 Nov, 09:15 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">27th Main, HSR Layout</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">—</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200/70"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>Pending</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Boons</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10488" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10488" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr><tr data-org="org_maison" data-status="assigned" data-partner="doordash" data-created="2026-11-21T09:20:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10502</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">Cafe Noir</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">21 Nov, 09:20 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">ITPL Main Road, Whitefield</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">4C90AA17</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-sky-50 text-sky-700 ring-sky-200/70"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>Assigned</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Doordash</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10502" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10502" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr><tr data-org="org_kestrel" data-status="delivered" data-partner="uber_eats" data-created="2026-11-20T08:30:00+05:30" data-bucket="week" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10544</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">Dr. Iyer</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">20 Nov, 08:30 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">4th Block, Jayanagar</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">77E3B2F8</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200/70"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Delivered</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Uber Eats</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10544" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10544" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr><tr data-org="org_saffron" data-status="canceled" data-partner="postmates" data-created="2026-11-21T06:05:00+05:30" data-bucket="today" class="border-b border-[#F2F3F6]"><td class="whitespace-nowrap px-4 py-3 pl-5 font-mono text-[12px]">DEL-10590</td><td class="whitespace-nowrap px-4 py-3 text-[13px]">North Gate</td><td class="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#737D8C]">21 Nov, 06:05 am</td><td class="px-4 py-3 text-[13px] text-[#5A6472]">Outer Ring Road, Bellandur</td><td class="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-[#5A6472]">9A64E1D5</td><td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-rose-50 text-rose-700 ring-rose-200/70"><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>Canceled</span></td><td class="whitespace-nowrap px-4 py-3 text-[13px] text-[#5A6472]">Postmates</td><td class="px-4 py-3 text-center"><button type="button" data-delivery-history="DEL-10590" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Delivery history"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button></td><td class="px-4 py-3 pr-5 text-center"><button type="button" data-delivery-view="DEL-10590" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="View or edit"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></td></tr></tbody></table></div>
     </div></main>
   </div>
   <div id="delivery-dialog" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index:100">
@@ -247,6 +246,159 @@
             <button class="h-10 rounded-xl bg-[#F45C1D] px-5 text-[13px] font-medium text-white hover:bg-[#E04F14]" type="submit">Create delivery</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+  <div id="update-delivery-dialog" class="update-delivery-dialog fixed inset-0 hidden items-center justify-center p-4" style="z-index:110">
+    <button type="button" id="update-delivery-backdrop" class="absolute inset-0" style="background:rgba(0,0,0,0.4)" aria-label="Close dialog"></button>
+    <div role="dialog" aria-modal="true" aria-labelledby="update-delivery-title" class="update-delivery-panel relative z-10 flex flex-col overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white shadow-xl" style="max-height:min(92vh,920px)">
+      <div class="flex items-center justify-between border-b border-[#EFF1F4] px-5 py-4">
+        <h2 id="update-delivery-title" class="font-heading text-[18px] font-semibold text-[#202B49]">Update Delivery (Individual Request)</h2>
+        <button type="button" data-update-close class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Close"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form id="update-delivery-form" class="overflow-y-auto px-5 py-4" novalidate>
+        <div class="upd-meta">
+          <p class="upd-id"><strong>Delivery Id: </strong><span data-upd="deliveryId"></span></p>
+          <p class="upd-id"><strong>Trip Id: </strong><span data-upd="tripId"></span></p>
+          <label>
+            <span class="upd-label">Status</span>
+            <select name="delivery_status" data-upd-input="status" class="upd-select w-full" aria-label="Status">
+              <option value="initiated">INITIATED</option>
+              <option value="trip_created">TRIP CREATED</option>
+              <option value="pickup">PICKUP</option>
+              <option value="picked_up">PICKED UP</option>
+              <option value="in_progress">IN PROGRESS</option>
+              <option value="completed">COMPLETED</option>
+              <option value="cancelled">CANCELLED</option>
+              <option value="auto_cancel">AUTO CANCEL</option>
+              <option value="delayed">DELAYED</option>
+              <option value="returned">RETURNED</option>
+            </select>
+          </label>
+        </div>
+        <h3 class="upd-section">Pickup</h3>
+        <div class="upd-grid">
+          <div>
+            <label class="upd-label" for="upd-pickup">Pickup Address *</label>
+            <input id="upd-pickup" name="pickup_address" data-upd-input="pickup" required class="upd-input" />
+            <label class="upd-label" for="upd-fulfillment" style="margin-top:10px">Fulfillment</label>
+            <select id="upd-fulfillment" name="fulfillment_method" data-upd-input="fulfillment" class="upd-select w-full">
+              <option value="standard">Standard</option>
+              <option value="catering">Catering</option>
+            </select>
+          </div>
+          <div>
+            <span class="upd-label">Pickup date and time</span>
+            <div class="upd-split">
+              <input name="pickup_date" data-upd-input="pickupDate" class="upd-input" aria-label="Pickup date" />
+              <select name="time_slot" data-upd-input="timeSlot" class="upd-select w-full" aria-label="Pickup time">
+                <option value="ASAP">ASAP</option>
+                <option>15 mins</option>
+                <option>20 mins</option>
+                <option>25 mins</option>
+                <option>30 mins</option>
+                <option>35 mins</option>
+                <option>40 mins</option>
+                <option>45 mins</option>
+                <option>50 mins</option>
+                <option>55 mins</option>
+                <option>60 mins</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="upd-label" for="upd-pickup-notes">Pickup Notes (Optional)</label>
+            <textarea id="upd-pickup-notes" name="pickup_notes" data-upd-input="pickupNotes" class="upd-input" rows="3" disabled></textarea>
+          </div>
+        </div>
+        <h3 class="upd-section">Dropoff</h3>
+        <div class="upd-grid">
+          <div>
+            <label class="upd-label" for="upd-dropoff">Delivery Address *</label>
+            <input id="upd-dropoff" name="delivery_address" data-upd-input="dropoff" required class="upd-input" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-apartment">Apartment Number</label>
+            <input id="upd-apartment" name="apartment" data-upd-input="apartment" class="upd-input" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-phone">Phone Number *</label>
+            <input id="upd-phone" name="phone" data-upd-input="phone" required class="upd-input" inputmode="numeric" maxlength="10" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-first">First Name *</label>
+            <input id="upd-first" name="first_name" data-upd-input="first" required class="upd-input" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-last">Last Name *</label>
+            <input id="upd-last" name="last_name" data-upd-input="last" required class="upd-input" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-email">Email *</label>
+            <input id="upd-email" name="email" type="email" data-upd-input="email" required class="upd-input" />
+          </div>
+          <div class="upd-span">
+            <label class="upd-label" for="upd-delivery-notes">Delivery Notes</label>
+            <textarea id="upd-delivery-notes" name="delivery_notes" data-upd-input="deliveryNotes" class="upd-input upd-notes" rows="2"></textarea>
+          </div>
+        </div>
+        <h3 class="upd-section">Order Details</h3>
+        <div class="upd-grid">
+          <div>
+            <label class="upd-label" for="upd-order">Order ID *</label>
+            <input id="upd-order" name="order_id" data-upd-input="orderId" required class="upd-input" disabled />
+            <label class="upd-label" for="upd-bags" style="margin-top:10px">No of Bags</label>
+            <input id="upd-bags" name="no_of_bags" data-upd-input="bags" class="upd-input" inputmode="numeric" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-total">Order Total *</label>
+            <input id="upd-total" name="order_sub_total" data-upd-input="total" required class="upd-input" />
+            <label class="upd-label" for="upd-tip" style="margin-top:10px">Tip</label>
+            <input id="upd-tip" name="tip" data-upd-input="tip" class="upd-input" />
+          </div>
+          <div>
+            <label class="upd-label" for="upd-desc">Order Description *</label>
+            <textarea id="upd-desc" name="order_desc" data-upd-input="description" required class="upd-input" rows="4"></textarea>
+          </div>
+        </div>
+        <p class="upd-note hidden" data-upd="fallback"><strong>Note:</strong> This delivery is being handled by fallback partner</p>
+        <p class="upd-error hidden" data-upd="error"></p>
+        <div class="mt-5 flex items-center justify-end gap-2 border-t border-[#F0F1F4] pt-4">
+          <button type="button" data-update-close data-upd="cancel" class="h-10 rounded-xl border border-[#E3E6EB] bg-white px-4 text-[13px] font-medium text-[#202B49]">Cancel</button>
+          <button type="submit" data-upd="save" class="h-10 rounded-xl bg-[#F45C1D] px-5 text-[13px] font-medium text-white">Update Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="delivery-history-dialog" class="delivery-history-dialog fixed inset-0 hidden items-center justify-center p-4" style="z-index:120">
+    <button type="button" id="delivery-history-backdrop" class="absolute inset-0" style="background:rgba(0,0,0,0.4)" aria-label="Close dialog"></button>
+    <div role="dialog" aria-modal="true" aria-labelledby="delivery-history-title" class="delivery-history-panel relative z-10 flex flex-col overflow-hidden rounded-2xl border border-[#E8EAEE] bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-[#EFF1F4] px-5 py-4">
+        <h2 id="delivery-history-title" class="font-heading text-[18px] font-semibold text-[#202B49]">Delivery Details</h2>
+        <button type="button" data-history-close class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5A6472] hover:bg-[#F4F5F7]" aria-label="Close"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="hist-tabs" role="tablist">
+        <button type="button" class="hist-tab" data-hist-tab="info" role="tab">Delivery Info</button>
+        <button type="button" class="hist-tab is-active" data-hist-tab="track" role="tab">Track Delivery</button>
+      </div>
+      <div class="overflow-y-auto px-5 py-4" style="max-height:min(70vh,640px)">
+        <div data-hist-panel="info" class="hidden" role="tabpanel">
+          <table class="hist-info">
+            <tbody id="hist-info-body"></tbody>
+          </table>
+        </div>
+        <div data-hist-panel="track" role="tabpanel">
+          <table class="hist-track">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Date &amp; Time</th>
+                <th>Requested Source</th>
+              </tr>
+            </thead>
+            <tbody id="hist-track-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

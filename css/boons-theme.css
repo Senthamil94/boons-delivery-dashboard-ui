@@ -1017,3 +1017,175 @@ body:not(:has(#app-sidebar)) form a {
   background: #18181b !important;
   color: #fff !important;
 }
+
+.update-delivery-dialog .update-delivery-panel {
+  width: 85vw;
+  max-width: 85vw;
+}
+
+.update-delivery-dialog .upd-meta,
+.update-delivery-dialog .upd-grid {
+  display: grid;
+  gap: 14px 16px;
+}
+
+.update-delivery-dialog .upd-span {
+  grid-column: 1 / -1;
+}
+
+.update-delivery-dialog textarea.upd-notes {
+  min-height: 64px;
+}
+
+.update-delivery-dialog .upd-section {
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #eff1f4;
+  font-size: 16px;
+  font-weight: 700;
+  color: #202b49;
+}
+
+.update-delivery-dialog .upd-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #202b49;
+}
+
+.update-delivery-dialog .upd-id {
+  margin: 0;
+  font-size: 14px;
+  color: #202b49;
+}
+
+.update-delivery-dialog .upd-input,
+.update-delivery-dialog select.upd-select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e3e6eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #202b49;
+  font-size: 13px;
+}
+
+.update-delivery-dialog input.upd-input,
+.update-delivery-dialog select.upd-select {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.update-delivery-dialog textarea.upd-input {
+  min-height: 84px;
+  padding: 8px 12px;
+  resize: vertical;
+}
+
+.update-delivery-dialog .upd-input:focus,
+.update-delivery-dialog select.upd-select:focus {
+  border-color: #202b49;
+  outline: none;
+}
+
+.update-delivery-dialog .upd-input:disabled {
+  background: #f7f8fa;
+  color: #5a6472;
+}
+
+.update-delivery-dialog .upd-pair,
+.update-delivery-dialog .upd-split {
+  display: grid;
+  gap: 8px;
+}
+
+.update-delivery-dialog .upd-pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.update-delivery-dialog .upd-split {
+  grid-template-columns: 1.15fr 0.85fr;
+}
+
+.update-delivery-dialog .upd-note {
+  margin: 14px 0 0;
+  color: #0284c7;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.update-delivery-dialog .upd-error {
+  margin: 12px 0 0;
+  color: #be123c;
+  font-size: 13px;
+}
+
+@media (min-width: 768px) {
+  .update-delivery-dialog .upd-meta,
+  .update-delivery-dialog .upd-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.delivery-history-dialog .delivery-history-panel {
+  width: min(720px, 92vw);
+  max-height: min(88vh, 820px);
+}
+
+.delivery-history-dialog .hist-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #eff1f4;
+  padding: 0 20px;
+}
+
+.delivery-history-dialog .hist-tab {
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 12px 14px;
+  color: #5a6472;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delivery-history-dialog .hist-tab.is-active {
+  border-bottom-color: #202b49;
+  color: #202b49;
+}
+
+.delivery-history-dialog .hist-info,
+.delivery-history-dialog .hist-track {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.delivery-history-dialog .hist-info td,
+.delivery-history-dialog .hist-track th,
+.delivery-history-dialog .hist-track td {
+  border: 1px solid #e8eaee;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #202b49;
+  vertical-align: top;
+}
+
+.delivery-history-dialog .hist-info td:first-child {
+  width: 46%;
+  font-weight: 700;
+}
+
+.delivery-history-dialog .hist-track th,
+.delivery-history-dialog .hist-track td {
+  text-align: center;
+}
+
+.delivery-history-dialog .hist-track th {
+  background: #fafbfc;
+  font-weight: 700;
+}
