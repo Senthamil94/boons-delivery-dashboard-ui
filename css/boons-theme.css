@@ -1,0 +1,512 @@
+/* Shared Boons UI, matched to Image Bot UI and boons-admin-webapp.
+   Presentation only: colors, type, spacing, and control chrome. */
+
+:root {
+  --boons-orange: #f45c1d;
+  --boons-orange-d: #c9440f;
+  --boons-navy: #202b49;
+  --boons-navy-hover: #18213a;
+  --boons-onyx: #12192c;
+  --boons-bg: #f5f6f8;
+  --boons-card: #ffffff;
+  --boons-line: #e5e7eb;
+  --boons-line-2: #eef0f4;
+  --boons-ink: #1a2238;
+  --boons-text: #273043;
+  --boons-muted: #6b7280;
+  --boons-subtle: #9ca3af;
+  --boons-header: #616161;
+  --boons-cell: #676767;
+  --boons-green: #15803d;
+  --boons-green-bg: #ecfdf3;
+  --boons-amber: #c2410c;
+  --boons-amber-bg: #fff4ec;
+  --boons-blue: #2563eb;
+  --boons-blue-bg: #eff6ff;
+  --boons-red: #b91c1c;
+  --boons-red-bg: #fef2f2;
+  --boons-radius: 12px;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: Outfit, ui-sans-serif, system-ui, sans-serif;
+}
+
+body.bg-\[\#F7F8FA\] {
+  background-color: var(--boons-bg) !important;
+  color: var(--boons-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ---------- App shell ---------- */
+@media (min-width: 1024px) {
+  #app-sidebar {
+    width: 232px !important;
+    border-right-color: var(--boons-line) !important;
+  }
+
+  body.sidebar-collapsed #app-sidebar {
+    width: 76px !important;
+  }
+
+  #app-content {
+    padding-left: 232px !important;
+  }
+
+  body.sidebar-collapsed #app-content {
+    padding-left: 76px !important;
+  }
+}
+
+#app-sidebar,
+#mobile-nav .h-full {
+  background: #fff;
+}
+
+#sidebar-brand,
+#mobile-nav .border-b {
+  border-color: var(--boons-line) !important;
+}
+
+#app-content > header {
+  height: 58px !important;
+  background: #fff !important;
+  border-bottom: 1px solid var(--boons-line) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#app-sidebar nav > a,
+#app-sidebar nav > div > button,
+#mobile-nav nav > a,
+#mobile-nav nav > div > button {
+  border-radius: 8px !important;
+  gap: 12px;
+  padding: 10px 12px !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  color: var(--boons-text);
+}
+
+#app-sidebar nav > a > svg,
+#app-sidebar nav > div > button > svg,
+#mobile-nav nav > a > svg,
+#mobile-nav nav > div > button > svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+#app-sidebar [data-nav-children] a,
+#mobile-nav [data-nav-children] a {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  border-radius: 7px !important;
+  padding: 8px 12px 8px 26px !important;
+  font-size: 13.5px !important;
+  font-weight: 500;
+  color: var(--boons-text);
+}
+
+#app-sidebar [data-nav-children] a::before,
+#mobile-nav [data-nav-children] a::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#app-sidebar nav a:hover,
+#app-sidebar nav button:hover,
+#mobile-nav nav a:hover,
+#mobile-nav nav button:hover {
+  background-color: var(--boons-navy) !important;
+  color: #fff !important;
+}
+
+#app-sidebar nav .bg-\[\#FFF1E8\],
+#mobile-nav nav .bg-\[\#FFF1E8\],
+#app-sidebar nav .bg-\[\#202B49\],
+#mobile-nav nav .bg-\[\#202B49\] {
+  background-color: var(--boons-navy) !important;
+  color: #fff !important;
+}
+
+#app-sidebar nav .bg-\[\#FFF1E8\] [data-nav-chevron],
+#app-sidebar nav .bg-\[\#202B49\] [data-nav-chevron],
+#mobile-nav nav .bg-\[\#FFF1E8\] [data-nav-chevron],
+#mobile-nav nav .bg-\[\#202B49\] [data-nav-chevron],
+#app-sidebar nav a:hover [data-nav-chevron],
+#app-sidebar nav button:hover [data-nav-chevron],
+#mobile-nav nav a:hover [data-nav-chevron],
+#mobile-nav nav button:hover [data-nav-chevron] {
+  color: #fff !important;
+}
+
+#app-sidebar [data-nav-children] a.bg-\[\#FFF1E8\]::before,
+#app-sidebar [data-nav-children] a.bg-\[\#202B49\]::before,
+#mobile-nav [data-nav-children] a.bg-\[\#FFF1E8\]::before,
+#mobile-nav [data-nav-children] a.bg-\[\#202B49\]::before,
+#app-sidebar [data-nav-children] a:hover::before,
+#mobile-nav [data-nav-children] a:hover::before {
+  opacity: 0;
+}
+
+#app-sidebar .border-t {
+  border-color: var(--boons-line) !important;
+}
+
+/* ---------- Page content ---------- */
+#page-body {
+  max-width: 1680px !important;
+  padding: 22px 24px 64px !important;
+}
+
+#page-body > div:first-child h1 {
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+  color: var(--boons-ink) !important;
+}
+
+#page-body > div:first-child > div > p.uppercase {
+  margin-bottom: 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--boons-muted) !important;
+}
+
+#page-body > div:first-child p.max-w-2xl {
+  color: var(--boons-muted) !important;
+  font-size: 13.5px !important;
+}
+
+#page-body .rounded-2xl,
+[role="dialog"].rounded-2xl,
+[role="alertdialog"].rounded-2xl {
+  border-radius: var(--boons-radius) !important;
+}
+
+#page-body .border-\[\#E8EAEE\],
+[role="dialog"],
+[role="alertdialog"] {
+  border-color: var(--boons-line) !important;
+}
+
+#page-body .uppercase:not(th):not(.bg-\[\#FFF1E8\]) {
+  letter-spacing: 0.02em !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  color: var(--boons-muted) !important;
+}
+
+/* ---------- Tables (Image Bot history + admin column colors) ---------- */
+#page-body table thead tr {
+  background-color: transparent !important;
+  border-color: var(--boons-line) !important;
+}
+
+#page-body table th {
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--boons-header) !important;
+}
+
+#page-body table td {
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+  font-size: 13px !important;
+  color: var(--boons-cell);
+  border-color: var(--boons-line-2);
+}
+
+#page-body table td.font-medium,
+#page-body table tbody td:first-child {
+  color: #202224;
+  font-weight: 500;
+}
+
+#page-body table tbody tr {
+  border-color: var(--boons-line-2) !important;
+}
+
+#page-body table tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+#page-body table tbody tr:hover {
+  background-color: #fff8f4 !important;
+}
+
+#page-body .rounded-full.ring-1,
+#page-body .rounded-full.ring-inset,
+[data-pill] .rounded-full {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: none !important;
+  gap: 5px;
+  border-radius: 999px !important;
+  padding: 3px 9px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+.bg-emerald-50 { background-color: var(--boons-green-bg) !important; }
+.text-emerald-700 { color: var(--boons-green) !important; }
+.bg-amber-50,
+.bg-orange-50 { background-color: var(--boons-amber-bg) !important; }
+.text-amber-700,
+.text-orange-700 { color: var(--boons-amber) !important; }
+.bg-rose-50 { background-color: var(--boons-red-bg) !important; }
+.text-rose-700 { color: var(--boons-red) !important; }
+.bg-sky-50,
+.bg-indigo-50,
+.bg-blue-50 { background-color: var(--boons-blue-bg) !important; }
+.text-sky-700,
+.text-indigo-700,
+.text-blue-700 { color: var(--boons-blue) !important; }
+.bg-purple-50 { background-color: #f5f3ff !important; }
+.text-purple-700 { color: #6d28d9 !important; }
+.bg-gray-50,
+.bg-slate-50 { background-color: #f3f4f6 !important; }
+.text-gray-700,
+.text-slate-700 { color: #4b5563 !important; }
+
+/* ---------- Buttons, fields, menus ---------- */
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(a, button).bg-\[\#F45C1D\] {
+  height: 36px !important;
+  border-radius: 8px !important;
+  background-color: var(--boons-orange) !important;
+  padding-left: 13px !important;
+  padding-right: 13px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #fff !important;
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(a, button).bg-\[\#F45C1D\]:hover {
+  background-color: var(--boons-orange-d) !important;
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(a, button).rounded-xl.border {
+  height: 36px !important;
+  border-radius: 8px !important;
+  border-color: #d5d8de !important;
+  background-color: #fff;
+  font-size: 13.5px !important;
+  font-weight: 500;
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(a, button).rounded-xl.border:hover {
+  background-color: #f7f8fa !important;
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(input, select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  height: 36px !important;
+  border-radius: 8px !important;
+  border-color: #d5d8de !important;
+  font-size: 13.5px !important;
+  color: var(--boons-ink);
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) textarea {
+  border-radius: 8px !important;
+  border-color: #d5d8de !important;
+  font-size: 13.5px !important;
+}
+
+:is(#app-content, [role="dialog"], [role="alertdialog"]) :is(input, select, textarea):focus {
+  border-color: var(--boons-navy) !important;
+  outline: 2px solid rgba(32, 43, 73, 0.18);
+  outline-offset: 0;
+  box-shadow: none !important;
+}
+
+[data-org-tab] {
+  border-radius: 8px !important;
+  font-size: 13.5px !important;
+}
+
+[data-org-tab].bg-\[\#FFF1E8\],
+[data-org-tab].bg-\[\#202B49\] {
+  background-color: var(--boons-navy) !important;
+  color: #fff !important;
+}
+
+#account-menu,
+#alerts-menu,
+[data-multi-menu] {
+  border-radius: 10px !important;
+  border-color: var(--boons-line) !important;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.14) !important;
+}
+
+#user-avatar {
+  background-color: var(--boons-navy) !important;
+}
+
+#delivery-backdrop,
+#confirm-backdrop {
+  background: rgba(15, 23, 42, 0.52) !important;
+}
+
+[role="dialog"],
+[role="alertdialog"] {
+  border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25) !important;
+}
+
+#confirm-ok {
+  height: 36px !important;
+  border-radius: 8px !important;
+  background-color: var(--boons-red) !important;
+}
+
+#confirm-cancel {
+  height: 36px !important;
+  border-radius: 8px !important;
+  border: 1px solid #d5d8de !important;
+}
+
+.boons-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.boons-toast {
+  max-width: 420px;
+  border-radius: 10px;
+  background: var(--boons-onyx);
+  padding: 11px 14px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  pointer-events: auto;
+}
+
+[data-role-text].bg-\[\#FFF1E8\] {
+  border-radius: 999px !important;
+  background-color: var(--boons-amber-bg) !important;
+  color: var(--boons-amber) !important;
+}
+
+/* ---------- Auth (admin login layout) ---------- */
+body:not(:has(#app-sidebar)) {
+  background: #fff !important;
+}
+
+@media (min-width: 1024px) {
+  body:not(:has(#app-sidebar)) .min-h-screen.lg\:grid {
+    display: grid !important;
+    grid-template-columns: 1.15fr 0.85fr;
+    background: #fff;
+  }
+
+  body:not(:has(#app-sidebar)) .min-h-screen.lg\:grid > aside {
+    order: 2;
+  }
+
+  body:not(:has(#app-sidebar)) .min-h-screen.lg\:grid > main {
+    order: 1;
+    justify-content: center;
+  }
+}
+
+body:not(:has(#app-sidebar)) main > div > .rounded-2xl {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+
+body:not(:has(#app-sidebar)) main img {
+  display: block !important;
+  width: 120px !important;
+  height: auto !important;
+  margin-bottom: 32px !important;
+}
+
+body:not(:has(#app-sidebar)) h2 {
+  font-size: 30px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.2px !important;
+  color: #202b49 !important;
+}
+
+body:not(:has(#app-sidebar)) form label {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #202b49 !important;
+}
+
+body:not(:has(#app-sidebar)) form input {
+  height: 48px !important;
+  margin-top: 8px !important;
+  border-radius: 12px !important;
+  border-color: #d1d5db !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  font-size: 14px !important;
+}
+
+body:not(:has(#app-sidebar)) form input:focus {
+  border-color: #d1d5db !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+body:not(:has(#app-sidebar)) form button[type="submit"] {
+  height: 52px !important;
+  border-radius: 24px !important;
+  background-color: var(--boons-orange) !important;
+  font-size: 18px !important;
+  font-weight: 500 !important;
+}
+
+body:not(:has(#app-sidebar)) form button[type="submit"]:hover {
+  background-color: var(--boons-orange-d) !important;
+}
+
+body:not(:has(#app-sidebar)) form a {
+  color: var(--boons-orange) !important;
+  font-size: 14px !important;
+}
+
+@media (max-width: 640px) {
+  #page-body {
+    padding: 16px 16px 48px !important;
+  }
+
+  #page-body > div:first-child h1 {
+    font-size: 24px !important;
+  }
+
+  .boons-toasts {
+    right: 12px;
+    left: 12px;
+    align-items: stretch;
+  }
+}

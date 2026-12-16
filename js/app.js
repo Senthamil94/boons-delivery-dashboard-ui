@@ -85,11 +85,11 @@
     if (!host) {
       host = document.createElement("div");
       host.id = "toast";
-      host.className = "pointer-events-none fixed bottom-4 right-4 z-[80] flex flex-col gap-2";
+      host.className = "boons-toasts";
       document.body.appendChild(host);
     }
     const item = document.createElement("div");
-    item.className = "pointer-events-auto rounded-xl border border-[#E8EAEE] bg-white px-4 py-3 text-[13px] font-medium text-[#202B49] shadow-[0_16px_40px_-24px_rgba(32,43,73,0.45)]";
+    item.className = "boons-toast pointer-events-auto";
     item.textContent = message;
     host.appendChild(item);
     setTimeout(() => item.remove(), 2800);
@@ -770,8 +770,8 @@
         const activeKey = custom ? "custom" : selection.preset;
         button.className = `flex w-full items-center rounded-lg px-3 py-1.5 text-left text-[12.5px] transition-colors duration-150 ${
           activeKey === preset.key
-            ? "bg-[#FFF1E8] font-medium text-[#C2450F]"
-            : "text-[#5A6472] hover:bg-[#F7F8FA] hover:text-[#202B49]"
+            ? "bg-[#202B49] font-medium text-white"
+            : "text-[#273043] hover:bg-[#F3F4F6] hover:text-[#202B49]"
         }`;
         button.textContent = preset.label;
         button.addEventListener("click", () => {
@@ -1233,8 +1233,10 @@
         const tab = button.getAttribute("data-org-tab");
         document.querySelectorAll("[data-org-tab]").forEach((item) => {
           const on = item === button;
-          item.classList.toggle("bg-[#FFF1E8]", on);
-          item.classList.toggle("text-[#C2450F]", on);
+          item.classList.toggle("bg-[#202B49]", on);
+          item.classList.toggle("text-white", on);
+          item.classList.toggle("bg-[#FFF1E8]", false);
+          item.classList.toggle("text-[#C2450F]", false);
           item.classList.toggle("text-[#737D8C]", !on);
         });
         document.querySelectorAll("[data-org-panel]").forEach((panel) => {
