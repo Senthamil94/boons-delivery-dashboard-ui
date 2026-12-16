@@ -528,17 +528,217 @@
     };
   }
 
+  const TABLE_PAGE_SIZES = [10, 25, 50];
+  const tablePageState = new WeakMap();
+
+  function tablePageStateFor(table) {
+    let state = tablePageState.get(table);
+    if (!state) {
+      state = { page: 1, pageSize: 25, sortIndex: null, sortDir: "desc" };
+      tablePageState.set(table, state);
+    }
+    return state;
+  }
+
+  function isPagedTable(table) {
+    if (!table.tHead || !table.tBodies.length) return false;
+    if (table.querySelector("tbody tr[data-org], tbody tr[data-status], tbody tr[data-created], tbody tr[data-bucket], tbody tr[data-partner], tbody tr[data-fulfillment]")) return true;
+    return Boolean(table.id && document.querySelector(`[data-search="#${table.id}"]`));
+  }
+
+  function visiblePageNumbers(current, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+    if (current <= 4) return [1, 2, 3, 4, 5];
+    if (current >= total - 3) return [total - 4, total - 3, total - 2, total - 1, total];
+    return [current - 2, current - 1, current, current + 1, current + 2];
+  }
+
+  function sortIconMarkup(direction) {
+    if (direction === "asc") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+    }
+    if (direction === "desc") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>';
+  }
+
+  function cellSortValue(row, index) {
+    const cell = row.cells[index];
+    if (!cell) return "";
+    const header = row.closest("table").tHead.rows[0].cells[index];
+    const label = (header && header.getAttribute("data-sort-label")) || "";
+    if (label === "created") {
+      const time = Date.parse(row.getAttribute("data-created") || cell.textContent);
+      if (!Number.isNaN(time)) return time;
+    }
+    const text = cell.textContent.replace(/\s+/g, " ").trim();
+    const numeric = text.replace(/,/g, "");
+    if (/^-?\d+(\.\d+)?$/.test(numeric)) return Number(numeric);
+    return text.toLowerCase();
+  }
+
+  function sortTableRows(table) {
+    const state = tablePageStateFor(table);
+    if (state.sortIndex == null) return;
+    const body = table.tBodies[0];
+    const rows = Array.from(body.rows).filter((row) => !row.hasAttribute("data-empty-page"));
+    const direction = state.sortDir === "asc" ? 1 : -1;
+    const index = state.sortIndex;
+    rows.sort((left, right) => {
+      const leftValue = cellSortValue(left, index);
+      const rightValue = cellSortValue(right, index);
+      let compared = 0;
+      if (typeof leftValue === "number" && typeof rightValue === "number") compared = leftValue - rightValue;
+      else compared = String(leftValue).localeCompare(String(rightValue), undefined, { numeric: true, sensitivity: "base" });
+      if (compared === 0) compared = (left._sortOrder || 0) - (right._sortOrder || 0);
+      return compared * direction;
+    });
+    const empty = body.querySelector("tr[data-empty-page]");
+    rows.forEach((row) => body.appendChild(row));
+    if (empty) body.appendChild(empty);
+  }
+
+  function ensureSortHeaders(table) {
+    if (table.hasAttribute("data-sort-wired")) return;
+    Array.from(table.tHead.rows[0].cells).forEach((header, index) => {
+      const label = header.textContent.replace(/\s+/g, " ").trim();
+      if (!label) return;
+      header.setAttribute("data-sort-label", label.toLowerCase());
+      header.classList.add("boons-sortable");
+      header.setAttribute("aria-sort", "none");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "boons-sort-btn";
+      button.innerHTML = `<span>${label}</span><span class="boons-sort-icon" data-sort-icon>${sortIconMarkup()}</span>`;
+      header.textContent = "";
+      header.appendChild(button);
+      header.addEventListener("click", () => {
+        const state = tablePageStateFor(table);
+        if (state.sortIndex === index) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        else {
+          state.sortIndex = index;
+          state.sortDir = "desc";
+        }
+        state.page = 1;
+        sortTableRows(table);
+        renderTablePage(table);
+      });
+    });
+    Array.from(table.tBodies[0].rows).forEach((row, index) => {
+      row._sortOrder = index;
+    });
+    table.setAttribute("data-sort-wired", "");
+  }
+
+  function ensureTablePager(table) {
+    if (table._boonsPager) return table._boonsPager;
+    const pager = document.createElement("div");
+    pager.className = "boons-pager";
+    const host = table.parentElement;
+    if (host && host.parentElement) host.parentElement.insertBefore(pager, host.nextSibling);
+    else table.insertAdjacentElement("afterend", pager);
+    table._boonsPager = pager;
+    return pager;
+  }
+
+  function renderTablePage(table) {
+    const state = tablePageStateFor(table);
+    const body = table.tBodies[0];
+    const rows = Array.from(body.rows).filter((row) => !row.hasAttribute("data-empty-page") && !row.classList.contains("hidden"));
+    const total = rows.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize) || 1);
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    const startIndex = total === 0 ? 0 : (state.page - 1) * state.pageSize;
+    const endIndex = total === 0 ? 0 : Math.min(startIndex + state.pageSize, total);
+    Array.from(body.rows).forEach((row) => {
+      if (row.hasAttribute("data-empty-page") || row.classList.contains("hidden")) {
+        row.removeAttribute("data-page-hidden");
+        row.classList.remove("boons-row-stripe");
+      }
+    });
+    rows.forEach((row, index) => {
+      const onPage = index >= startIndex && index < endIndex;
+      if (onPage) row.removeAttribute("data-page-hidden");
+      else row.setAttribute("data-page-hidden", "");
+      row.classList.toggle("boons-row-stripe", onPage && (index - startIndex) % 2 === 1);
+    });
+
+    let empty = body.querySelector("tr[data-empty-page]");
+    if (!empty) {
+      empty = document.createElement("tr");
+      empty.setAttribute("data-empty-page", "");
+      empty.innerHTML = `<td class="boons-empty-cell" colspan="${table.tHead.rows[0].cells.length}"></td>`;
+      body.appendChild(empty);
+    }
+    const dataCount = Array.from(body.rows).filter((row) => !row.hasAttribute("data-empty-page")).length;
+    empty.querySelector("td").textContent = dataCount === 0 ? "No records yet." : "No rows match your filters.";
+    empty.classList.toggle("hidden", total !== 0);
+
+    const pager = ensureTablePager(table);
+    const pages = visiblePageNumbers(state.page, totalPages);
+    const prevDisabled = state.page <= 1;
+    const nextDisabled = total === 0 || state.page >= totalPages;
+    pager.innerHTML = `<div class="boons-pager-show"><span>Show</span><select aria-label="Rows per page">${TABLE_PAGE_SIZES.map((size) => `<option value="${size}"${size === state.pageSize ? " selected" : ""}>${size}</option>`).join("")}</select><span>entries</span></div><p class="boons-pager-range">Showing ${total === 0 ? 0 : startIndex + 1}-${endIndex} of ${total}</p><div class="boons-pager-nav"><button type="button" class="boons-pager-btn is-icon" data-page-step="-1" aria-label="Previous page"${prevDisabled ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>${pages.map((page) => `<button type="button" class="boons-pager-btn${page === state.page ? " is-active" : ""}" data-page="${page}" aria-label="Go to page ${page}"${page === state.page ? ' aria-current="page"' : ""}>${page}</button>`).join("")}<button type="button" class="boons-pager-btn is-icon" data-page-step="1" aria-label="Next page"${nextDisabled ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
+    pager.querySelector("select").addEventListener("change", (event) => {
+      state.pageSize = Number(event.target.value);
+      state.page = 1;
+      renderTablePage(table);
+    });
+    pager.querySelectorAll("[data-page]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.page = Number(button.getAttribute("data-page"));
+        renderTablePage(table);
+      });
+    });
+    pager.querySelectorAll("[data-page-step]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.disabled) return;
+        state.page += Number(button.getAttribute("data-page-step"));
+        renderTablePage(table);
+      });
+    });
+
+    table.querySelectorAll("thead th[data-sort-label]").forEach((header) => {
+      const index = Array.prototype.indexOf.call(header.parentElement.children, header);
+      const active = state.sortIndex === index;
+      header.setAttribute("aria-sort", active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
+      const icon = header.querySelector("[data-sort-icon]");
+      const button = header.querySelector(".boons-sort-btn");
+      const name = button?.querySelector("span")?.textContent || "column";
+      if (button) {
+        button.setAttribute(
+          "aria-label",
+          active ? `${name}, sorted ${state.sortDir === "asc" ? "ascending" : "descending"}` : `Sort by ${name}`
+        );
+      }
+      if (!icon) return;
+      icon.classList.toggle("is-active", active);
+      icon.innerHTML = sortIconMarkup(active ? state.sortDir : null);
+    });
+  }
+
+  function syncPagedTables(resetPage) {
+    document.querySelectorAll("table").forEach((table) => {
+      if (!isPagedTable(table)) return;
+      ensureSortHeaders(table);
+      const state = tablePageStateFor(table);
+      if (resetPage) state.page = 1;
+      if (state.sortIndex != null) sortTableRows(table);
+      renderTablePage(table);
+    });
+  }
+
   function applyTableFilters() {
     document.querySelectorAll("table").forEach((table) => {
-      if (!table.querySelector("tbody tr[data-org], tbody tr[data-status], tbody tr[data-created], tbody tr[data-bucket], tbody tr[data-partner], tbody tr[data-fulfillment]")) {
-        const hasSearch = table.id && document.querySelector(`[data-search="#${table.id}"]`);
-        if (!hasSearch) return;
-      }
+      if (!isPagedTable(table)) return;
       const ctx = filterContextForTable(table);
       const range = getDateFilterState(ctx.rangeHost);
       const useBucket = Boolean(table.querySelector("[data-bucket]")) && !ctx.rangeHost && document.querySelector("[data-range]");
 
       table.querySelectorAll("tbody tr").forEach((row) => {
+        if (row.hasAttribute("data-empty-page")) return;
         let visible = true;
         visible = visible && rowMatchesOrg(row);
         visible = visible && rowMatchesSearch(row, ctx.term);
@@ -554,6 +754,7 @@
         row.classList.toggle("hidden", !visible);
       });
     });
+    syncPagedTables(true);
   }
 
   function createMonthCalendar(monthDate, selected, onPick, opts = {}) {
@@ -630,7 +831,7 @@
           "inline-flex h-8 w-8 items-center justify-center rounded-md p-0 text-[13px] font-normal transition-colors",
           !inMonth ? "text-[#A2A9B4] opacity-50" : "",
           isToday && !isStart && !isEnd ? "bg-[#F4F5F7] text-[#202B49]" : "",
-          isStart || isEnd ? "bg-[#F45C1D] text-white hover:bg-[#F45C1D]" : "",
+          isStart || isEnd ? "bg-[#202B49] text-white hover:bg-[#202B49]" : "",
           isMiddle ? "text-[#C2450F]" : "",
           inMonth && !isStart && !isEnd ? "hover:bg-[#F7F8FA]" : "",
         ].filter(Boolean).join(" ");
@@ -901,7 +1102,7 @@
         const selector = button.getAttribute("data-export-table");
         const table = document.querySelector(selector);
         if (!table) return;
-        const rows = Array.from(table.querySelectorAll("tbody tr")).filter((row) => !row.classList.contains("hidden"));
+        const rows = Array.from(table.querySelectorAll("tbody tr")).filter((row) => !row.classList.contains("hidden") && !row.hasAttribute("data-empty-page"));
         const headers = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim()).filter(Boolean);
         const lines = [headers.join(",")];
         rows.forEach((row) => {
