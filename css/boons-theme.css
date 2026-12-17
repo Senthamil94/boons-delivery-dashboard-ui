@@ -1592,3 +1592,28 @@ body:not(:has(#app-sidebar)) form a {
   outline: none;
   box-shadow: 0 0 0 1px #18181b;
 }
+
+.trip-network {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 2px 0 6px;
+}
+
+.trip-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #202b49;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.trip-radio input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #202b49;
+  cursor: pointer;
+}

@@ -1358,6 +1358,11 @@
     const fallbackDeliveryId = `del_${tripId.toLowerCase()}`;
     const fallbackStatus = ({ completed: "Delivered", processed: "Delivered", in_progress: "En route", picked_up: "Picked up", canceled: "Canceled", returned: "Returned" })[record.status] || prettyLabel(record.status) || "Delivered";
     const column = (fields) => `<div class="trip-detail-col">${fields}</div>`;
+    const driverOptions = (window.BOONS.drivers || []).map((item) => {
+      const name = [item.first, item.last].filter(Boolean).join(" ");
+      const selected = name === record.driver ? " selected" : "";
+      return `<option value="${escapeHtml(item.id)}"${selected}>${escapeHtml(name)}</option>`;
+    }).join("");
 
     host.innerHTML = [
       tripSection({
@@ -1376,6 +1381,9 @@
             `<div class="trip-field" id="trip-pickup-field"><p class="trip-label">Pickup Time</p><div class="trip-value trip-pickup-controls"><select id="trip-pickup-time" class="trip-select" aria-label="Pickup Time"><option value="">Select</option>${pickupChoices}<option value="custom">Custom</option></select><input id="trip-pickup-custom" class="trip-mins" type="number" min="1" max="300" inputmode="numeric" placeholder="Enter mins" hidden /></div></div>`,
           ].join(""))}
           ${column([
+            `<div class="trip-network" role="radiogroup" aria-label="Assignment network"><label class="trip-radio"><input type="radio" name="trip-network" value="boons" checked />boons</label><label class="trip-radio"><input type="radio" name="trip-network" value="fallback" />fallback</label></div>`,
+            `<div class="trip-field" id="trip-assign-driver"><p class="trip-label">Assign Driver</p><div class="trip-value"><select id="trip-driver" class="trip-select" aria-label="Assign Driver"><option value="">Select a driver</option>${driverOptions}</select></div></div>`,
+            `<div class="trip-field" id="trip-fallback-network" hidden><p class="trip-label">Fallback network</p><div class="trip-value"><select id="trip-network-partner" class="trip-select" aria-label="Fallback network"><option value="">Select a partner</option><option value="uber_eats">Uber Eats</option><option value="doordash">DoorDash</option><option value="third_party">Third Party</option></select></div></div>`,
             tripField("Fallback Partner", fallbackPartner),
             tripField("Fallback Delivery ID", fallbackDeliveryId),
             tripField("Fallback Status", fallbackStatus),
@@ -1442,6 +1450,19 @@
     status.addEventListener("change", sync);
     pickup.addEventListener("change", sync);
     sync();
+    const assignDriver = document.getElementById("trip-assign-driver");
+    const fallbackNetwork = document.getElementById("trip-fallback-network");
+    const syncNetwork = (value) => {
+      if (!assignDriver || !fallbackNetwork) return;
+      assignDriver.hidden = value !== "boons";
+      fallbackNetwork.hidden = value !== "fallback";
+    };
+    document.querySelectorAll('input[name="trip-network"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        if (input.checked) syncNetwork(input.value);
+      });
+    });
+    syncNetwork("boons");
   }
 
   function fillDetail() {
