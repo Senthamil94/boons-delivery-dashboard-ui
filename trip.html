@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/app.css" />
   <link rel="stylesheet" href="css/switches.css" />
-  <link rel="stylesheet" href="css/boons-theme.css?v=6" />
+  <link rel="stylesheet" href="css/boons-theme.css?v=16" />
 </head>
 <body class="min-h-screen bg-[#F7F8FA] font-body text-[#202B49] antialiased" data-detail="trips" >
   <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 hidden w-[260px] flex-col border-r border-[#E8EAEE] bg-white transition-[width] duration-300 lg:flex">
@@ -158,31 +158,18 @@
       </div>
     </header>
     <main id="page-body" class="mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-    <div>
-      <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45C1D]">Operations</p>
-      <h1 class="font-heading text-[26px] font-semibold tracking-[-0.02em] sm:text-[30px]">Trip</h1>
-      <p class="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-[#737D8C]">Open a trip from the list to see its mock record.</p>
+  <div class="trip-page">
+    <div class="trip-page-head">
+      <span class="trip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><path d="M9 12h6M9 16h6"/></svg></span>
+      <div class="min-w-0 flex-1">
+        <h1 id="trip-title" class="trip-title">Trip</h1>
+        <p id="trip-subtitle" class="trip-subtitle">Open a trip from the list to see its record.</p>
+      </div>
+      <a href="trips.html" class="trip-back">Back to trips</a>
     </div>
-    <div class="flex flex-wrap items-center gap-2"></div>
+    <div id="trip-sections" class="trip-sections"></div>
   </div>
-    <div class="mt-5 grid gap-4 lg:grid-cols-3">
-      <section class="rounded-2xl border border-[#E8EAEE] bg-white p-5 lg:col-span-2">
-        <p class="font-mono text-[12px] text-[#8A93A0]" data-field="code">TRP-8F2A91C4</p>
-        <h2 class="mt-1 font-heading text-[22px] font-semibold" data-field="org">Blue Bottle Coffee</h2>
-        <p class="mt-2 text-[14px] text-[#5A6472]" data-field="route">Roastery → Indiranagar</p>
-        <div class="mt-4" data-field="status" data-pill><span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200/70"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>In progress</span></div>
-      </section>
-      <aside class="rounded-2xl border border-[#E8EAEE] bg-white p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A93A0]">Assignment</p>
-        <p class="mt-2 text-[14px]" data-field="driver">Arjun Mehta</p>
-        <p class="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A93A0]">Created</p>
-        <p class="mt-2 text-[14px]" data-field="created" data-when>21 Nov, 10:34 am</p>
-        <p class="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A93A0]">Deliveries</p>
-        <p class="mt-2 font-heading text-[28px] font-semibold" data-field="deliveries">6</p>
-        <a href="trips.html" class="mt-5 inline-flex text-[13px] font-medium text-[#F45C1D]">Back to trips</a>
-      </aside>
-    </div></main>
+</main>
   </div>
   <div id="delivery-dialog" class="fixed inset-0 hidden items-center justify-center p-4" style="z-index:100">
     <button type="button" id="delivery-backdrop" class="absolute inset-0" style="background:rgba(0,0,0,0.4)" aria-label="Close dialog"></button>

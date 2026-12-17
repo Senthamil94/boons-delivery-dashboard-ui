@@ -1214,10 +1214,231 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function prettyLabel(value) {
+    if (value == null || value === "") return "";
+    const text = String(value).replace(/_/g, " ").trim();
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function tripIdDisplay(code) {
+    const body = String(code || "").replace(/^TRP-/i, "");
+    return body ? body.slice(-8).toUpperCase() : "";
+  }
+
+  const TRIP_ICONS = {
+    clipboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    package: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  };
+
+  function tripField(label, value, wide) {
+    const empty = value == null || String(value).trim() === "";
+    const body = empty ? '<span class="trip-empty">—</span>' : escapeHtml(value);
+    return `<div class="trip-field${wide ? " trip-field-wide" : ""}"><p class="trip-label">${escapeHtml(label)}</p><div class="trip-value">${body}</div></div>`;
+  }
+
+  function tripHtmlField(label, html, wide) {
+    return `<div class="trip-field${wide ? " trip-field-wide" : ""}"><p class="trip-label">${escapeHtml(label)}</p><div class="trip-value">${html}</div></div>`;
+  }
+
+  function tripMissing(labels) {
+    if (!labels.length) return "";
+    return `<div class="trip-missing"><p class="trip-missing-title">Not in this console's trip data</p><p>${labels.map(escapeHtml).join(", ")}</p></div>`;
+  }
+
+  function tripSection({ icon, title, description, body, open, locked, extra }) {
+    const head = locked
+      ? `<div class="trip-section-trigger trip-section-static">`
+      : `<button type="button" class="trip-section-trigger" data-trip-toggle aria-expanded="${open ? "true" : "false"}">`;
+    const headEnd = locked ? "</div>" : "</button>";
+    const chevron = locked
+      ? ""
+      : `<svg class="trip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    return `<section class="trip-section" data-open="${locked || open ? "true" : "false"}"${locked ? ' data-locked="true"' : ""}>
+      ${head}
+        <span class="trip-icon" aria-hidden="true">${icon}</span>
+        <span class="trip-section-copy"><span class="trip-section-title">${escapeHtml(title)}</span><span class="trip-section-desc">${escapeHtml(description)}</span></span>
+        ${extra || ""}${chevron}
+      ${headEnd}
+      <div class="trip-panel"><div class="trip-panel-inner">${body}</div></div>
+    </section>`;
+  }
+
+  function tripAction(label, icon) {
+    return `<button type="button" class="trip-icon-btn" data-trip-action aria-label="${escapeHtml(label)}">${icon}</button>`;
+  }
+
+  function tripTable(headers, bodyHtml, minWidth) {
+    const head = headers.map((header) => {
+      const classes = [header.center ? "trip-actions" : "", header.wrap ? "trip-wrap" : ""].filter(Boolean).join(" ");
+      return `<th${classes ? ` class="${classes}"` : ""}>${escapeHtml(header.label)}</th>`;
+    }).join("");
+    return `<div class="overflow-x-auto"><table class="trip-table" style="min-width:${minWidth || 980}px"><thead><tr>${head}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+  }
+
+  function renderTripDetail(record, requestedId) {
+    const host = document.getElementById("trip-sections");
+    const title = document.getElementById("trip-title");
+    const subtitle = document.getElementById("trip-subtitle");
+    const crumb = document.querySelector("header .truncate.font-medium");
+    if (!host) return;
+    if (!record) {
+      if (title) title.textContent = "Trip";
+      if (subtitle) subtitle.textContent = "Open a trip from the list to see its record.";
+      if (crumb) crumb.textContent = "Trip";
+      const message = requestedId ? "This trip is not in the console data." : "Open a trip from the list to see its record.";
+      host.innerHTML = `<section class="trip-section" data-open="true"><div class="trip-panel-inner" style="border-top:0;margin-top:16px"><p class="trip-empty-copy" style="margin-top:0">${escapeHtml(message)}</p></div></section>`;
+      return;
+    }
+
+    const driver = record.driver && record.driver !== "Unassigned"
+      ? (window.BOONS.drivers || []).find((item) => `${item.first} ${item.last}` === record.driver) || null
+      : null;
+    const deliveries = (window.BOONS.deliveries || []).filter((item) => item.trip && item.trip === record.code);
+    const driverPhone = driver && driver.phone ? driver.phone : "";
+    const tripId = tripIdDisplay(record.code);
+    if (title) title.textContent = tripId ? `Trip ${tripId}` : "Trip";
+    if (subtitle) subtitle.textContent = "Trip identification, driver, deliveries, history, and requested drivers";
+    if (crumb) crumb.textContent = tripId || "Trip";
+    document.title = `${tripId || "Trip"} · Boons`;
+
+    const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.2-5.8"/><path d="M21 3v6h-6"/></svg>';
+    const eyeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const historyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
+
+    const deliveryHeaders = [
+      { label: "Order Details", wrap: true },
+      { label: "Customer Details", wrap: true },
+      { label: "Pickup Address", wrap: true },
+      { label: "Drop-off Address", wrap: true },
+      { label: "Delivery Status" },
+      { label: "Customer Charged" },
+      { label: "Partner Fee" },
+      { label: "Distance" },
+      { label: "Refresh", center: true },
+      { label: "History", center: true },
+      { label: "View/Edit", center: true },
+    ];
+    const deliveryBody = deliveries.length
+      ? deliveries.map((delivery) => `<tr>
+          <td class="trip-wrap"><b>${escapeHtml(delivery.code || "—")}</b><br><span class="trip-sub">${escapeHtml(delivery.created ? formatWhen(delivery.created) : "—")}</span></td>
+          <td class="trip-wrap">${escapeHtml(delivery.customer || "—")}<br><span class="trip-sub">—</span></td>
+          <td class="trip-wrap">—</td>
+          <td class="trip-wrap">${escapeHtml(delivery.address || "—")}</td>
+          <td>${window.boonsPill(delivery.status)}</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td class="trip-actions">${tripAction("Refresh", refreshIcon)}</td>
+          <td class="trip-actions">${tripAction("History", historyIcon)}</td>
+          <td class="trip-actions">${tripAction("View or edit", eyeIcon)}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="11" class="trip-empty-copy">No deliveries to display</td></tr>`;
+
+    const historyHeaders = [
+      { label: "boons Status" },
+      { label: "Date & Time" },
+      { label: "Requested Source" },
+      { label: "View details", center: true },
+    ];
+    const requestedHeaders = [
+      { label: "Driver Name" },
+      { label: "Requested at" },
+      { label: "Status" },
+    ];
+    const fulfillmentLabel = ({ standard: "Standard", catering: "Catering", on_demand: "On Demand", scheduled: "Scheduled" })[record.fulfillment] || prettyLabel(record.fulfillment);
+    const org = (window.BOONS.orgs || []).find((item) => item.id === record.orgId) || null;
+    const partnerNames = { boons: "boons", doordash: "DoorDash", uber_eats: "Uber Eats", postmates: "Postmates", other: "Uber Eats" };
+    const requestType = record.fulfillment === "scheduled" ? "Scheduled" : "Realtime";
+    const pickupTime = record.created ? formatWhen(new Date(new Date(record.created).getTime() + 15 * 60 * 1000)) : "Dec 15 2026 03:04 AM";
+    const fallbackPartner = org && org.partner ? (partnerNames[org.partner] || prettyLabel(org.partner)) : "Uber Eats";
+    const fallbackDeliveryId = `del_${tripId.toLowerCase()}`;
+    const fallbackStatus = ({ completed: "Delivered", processed: "Delivered", in_progress: "En route", picked_up: "Picked up", canceled: "Canceled", returned: "Returned" })[record.status] || prettyLabel(record.status) || "Delivered";
+    const column = (fields) => `<div class="trip-detail-col">${fields}</div>`;
+
+    host.innerHTML = [
+      tripSection({
+        icon: TRIP_ICONS.clipboard,
+        title: "Trip Details",
+        description: "Trip identification, status, route, and fulfillment",
+        locked: true,
+        extra: `<div class="trip-detail-tools"><button type="button" class="trip-redelivery" data-trip-redelivery="${escapeHtml(tripId)}">Re-Delivery</button><span class="trip-status-label">Status:</span>${window.boonsPill(record.status)}</div>`,
+        body: `<div class="trip-detail-grid">
+          ${column([
+            tripField("Trip ID", tripId),
+            tripField("Trip created date", formatWhen(record.created)),
+            tripField("Request Type", requestType),
+            tripField("Fulfillment", fulfillmentLabel),
+            tripHtmlField("boons Status", window.boonsPill(record.status)),
+            tripField("Pickup Time", pickupTime),
+          ].join(""))}
+          ${column([
+            tripField("Fallback Partner", fallbackPartner),
+            tripField("Fallback Delivery ID", fallbackDeliveryId),
+            tripField("Fallback Status", fallbackStatus),
+            tripField("Route", record.route || "None"),
+          ].join(""))}
+        </div>`,
+      }),
+      tripSection({
+        icon: TRIP_ICONS.user,
+        title: "Driver and Pickup Details",
+        description: "Assigned driver and pickup timing",
+        open: false,
+        body: `<div class="trip-detail-grid">
+          ${column([
+            tripField("Driver name", record.driver),
+            tripField("Driver phone number", driverPhone),
+            tripField("Driver phone number for customer", driverPhone),
+            tripField("Estimated Pickup Time", ""),
+          ].join(""))}
+          ${column([
+            tripField("Estimated Delivery Time", ""),
+            tripField("Actual Pickup Time", ""),
+            tripField("Actual Delivery Time", ""),
+            tripField("Other Info", ""),
+          ].join(""))}
+        </div>${tripMissing(["Driver pickup phone number", "Driver drop-off phone number", "Estimated Pickup Time", "Estimated Delivery Time", "Actual Pickup Time", "Actual Delivery Time", "Other Info", ...(driverPhone ? [] : ["Driver phone number for customer"]), "Comments", "Fallback network errors"])}`,
+      }),
+      tripSection({
+        icon: TRIP_ICONS.package,
+        title: "Deliveries",
+        description: "Order, customer, pickup, and drop-off details",
+        open: false,
+        body: `${tripTable(deliveryHeaders, deliveryBody, 1180)}${tripMissing(["Customer phone", "Pickup address", "Customer charged", "Partner fee", "Distance", "Cancellation reason", "Detach delivery"])}`,
+      }),
+      tripSection({
+        icon: TRIP_ICONS.clock,
+        title: "Trip History",
+        description: "Status changes for this trip",
+        open: false,
+        body: `${tripTable(historyHeaders, '<tr><td colspan="4" class="trip-empty-copy">No status record found</td></tr>', 720)}${tripMissing(["Fallback Driver Status"])}`,
+      }),
+      tripSection({
+        icon: TRIP_ICONS.users,
+        title: "Requested Drivers",
+        description: "Drivers who were sent this trip request",
+        open: false,
+        body: tripTable(requestedHeaders, '<tr><td colspan="3" class="trip-empty-copy">No drivers were sent the Trip request</td></tr>', 640),
+      }),
+    ].join("");
+  }
+
   function fillDetail() {
     const params = new URLSearchParams(location.search);
     const id = params.get("id") || (location.hash ? location.hash.replace(/^#/, "") : "");
     const kind = document.body.getAttribute("data-detail");
+    if (kind === "trips") {
+      const record = id && window.BOONS ? (window.BOONS.trips || []).find((item) => item.id === id) : null;
+      renderTripDetail(record, id);
+      return;
+    }
     if (!kind || !id || !window.BOONS) return;
     const record = (window.BOONS[kind] || []).find((item) => item.id === id);
     if (!record) return;
@@ -2252,6 +2473,27 @@
     bindDriverForm();
     bindUserForm();
     fillDetail();
+    document.getElementById("trip-sections")?.addEventListener("click", (event) => {
+      const redelivery = event.target.closest("[data-trip-redelivery]");
+      if (redelivery) {
+        event.preventDefault();
+        event.stopPropagation();
+        toast(`Re-delivery started for ${redelivery.getAttribute("data-trip-redelivery")}`);
+        return;
+      }
+      if (event.target.closest("[data-trip-action]")) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const trigger = event.target.closest("[data-trip-toggle]");
+      if (!trigger || !event.currentTarget.contains(trigger)) return;
+      const section = trigger.closest(".trip-section");
+      if (!section) return;
+      const open = section.getAttribute("data-open") === "true";
+      section.setAttribute("data-open", open ? "false" : "true");
+      trigger.setAttribute("aria-expanded", open ? "false" : "true");
+    });
     bindUpdateDelivery();
     enhanceDropdowns(document);
   });

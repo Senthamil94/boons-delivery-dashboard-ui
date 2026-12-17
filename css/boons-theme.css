@@ -1189,3 +1189,364 @@ body:not(:has(#app-sidebar)) form a {
   background: #fafbfc;
   font-weight: 700;
 }
+
+/* Trip details — Store Settings section pattern */
+.trip-page {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.trip-page-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+#page-body .trip-title {
+  margin: 0;
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: hsl(240 10% 3.9%) !important;
+}
+
+.trip-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: hsl(240 3.8% 46.1%);
+}
+
+.trip-back {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: hsl(240 5.9% 10%);
+  text-decoration: none;
+}
+
+.trip-back:hover {
+  text-decoration: underline;
+}
+
+.trip-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trip-section {
+  overflow: hidden;
+  border: 1px solid hsl(240 5.9% 90% / 0.6);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  transition: box-shadow 0.3s;
+}
+
+.trip-section:hover {
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+}
+
+.trip-section-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trip-icon {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: hsl(240 5.9% 10% / 0.1);
+  color: hsl(240 5.9% 10%);
+}
+
+.trip-icon svg,
+.trip-chevron {
+  height: 20px;
+  width: 20px;
+}
+
+.trip-section-static {
+  align-items: center;
+  cursor: default;
+}
+
+.trip-section-static .trip-section-copy {
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+
+.trip-section-static .trip-detail-tools {
+  margin-left: auto;
+}
+
+.trip-detail-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.trip-status-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #202b49;
+}
+
+.trip-redelivery {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #f24f23 !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 32px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trip-redelivery:hover {
+  background: #e0451c !important;
+}
+
+.trip-detail-grid {
+  display: grid;
+  gap: 20px 32px;
+}
+
+.trip-detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trip-section-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.trip-section-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: hsl(240 10% 3.9%);
+}
+
+.trip-section-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: hsl(240 3.8% 46.1%);
+}
+
+.trip-chevron {
+  margin-left: 4px;
+  flex-shrink: 0;
+  color: hsl(240 3.8% 46.1%);
+  transition: transform 0.3s;
+}
+
+.trip-section[data-open="true"] .trip-chevron {
+  transform: rotate(180deg);
+}
+
+.trip-section:not([data-open="true"]) .trip-panel {
+  display: none;
+}
+
+.trip-panel-inner {
+  border-top: 1px solid hsl(240 5.9% 90% / 0.4);
+  margin: 0 16px 16px;
+  padding-top: 16px;
+}
+
+.trip-fields {
+  display: grid;
+  gap: 2px;
+}
+
+.trip-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.trip-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #202b49;
+}
+
+.trip-value {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #202b49;
+  word-break: break-word;
+}
+
+.trip-empty {
+  font-style: italic;
+  color: hsl(240 3.8% 46.1% / 0.5);
+}
+
+.trip-missing {
+  margin-top: 20px;
+  border-top: 1px solid hsl(240 5.9% 90% / 0.4);
+  padding-top: 16px;
+}
+
+.trip-missing-title {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(240 3.8% 46.1%);
+}
+
+.trip-missing p:last-child {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(240 10% 3.9% / 0.8);
+}
+
+.trip-note,
+.trip-empty-copy {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(240 3.8% 46.1%);
+}
+
+.trip-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.trip-table th,
+.trip-table td {
+  padding-left: 12px;
+  padding-right: 12px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.trip-table td.trip-wrap,
+.trip-table th.trip-wrap {
+  white-space: normal;
+}
+
+.trip-sub {
+  color: hsl(240 3.8% 46.1%);
+  font-size: 12px;
+}
+
+.trip-icon-btn {
+  display: inline-flex;
+  height: 32px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5a6472;
+  cursor: pointer;
+}
+
+.trip-icon-btn:hover {
+  background: #f4f5f7;
+}
+
+.trip-icon-btn svg {
+  height: 16px;
+  width: 16px;
+}
+
+.trip-actions {
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .trip-page-head {
+    margin-bottom: 32px;
+  }
+
+  #page-body .trip-title {
+    font-size: 1.875rem !important;
+  }
+
+  .trip-section-trigger {
+    gap: 16px;
+    padding: 20px 24px;
+  }
+
+  .trip-panel-inner {
+    margin: 0 24px 24px;
+    padding-top: 24px;
+  }
+}
+
+@media (min-width: 560px) {
+  .trip-detail-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 639px) {
+  .trip-section-trigger:not(.trip-section-static) {
+    flex-wrap: wrap;
+  }
+
+  .trip-section-static {
+    flex-wrap: wrap;
+  }
+
+  .trip-section-static .trip-detail-tools {
+    margin-left: auto;
+  }
+
+  .trip-page-head {
+    flex-wrap: wrap;
+  }
+
+  .trip-back {
+    margin-left: 52px;
+  }
+}
