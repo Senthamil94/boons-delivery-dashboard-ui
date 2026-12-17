@@ -1247,11 +1247,6 @@
     return `<div class="trip-field${wide ? " trip-field-wide" : ""}"><p class="trip-label">${escapeHtml(label)}</p><div class="trip-value">${html}</div></div>`;
   }
 
-  function tripMissing(labels) {
-    if (!labels.length) return "";
-    return `<div class="trip-missing"><p class="trip-missing-title">Not in this console's trip data</p><p>${labels.map(escapeHtml).join(", ")}</p></div>`;
-  }
-
   function tripSection({ icon, title, description, body, open, locked, extra }) {
     const head = locked
       ? `<div class="trip-section-trigger trip-section-static">`
@@ -1303,10 +1298,10 @@
     const deliveries = (window.BOONS.deliveries || []).filter((item) => item.trip && item.trip === record.code);
     const driverPhone = driver && driver.phone ? driver.phone : "";
     const tripId = tripIdDisplay(record.code);
-    if (title) title.textContent = tripId ? `Trip ${tripId}` : "Trip";
+    if (title) title.textContent = "Trip";
     if (subtitle) subtitle.textContent = "Trip identification, driver, deliveries, history, and requested drivers";
-    if (crumb) crumb.textContent = tripId || "Trip";
-    document.title = `${tripId || "Trip"} · Boons`;
+    if (crumb) crumb.textContent = "Trip";
+    document.title = "Trip · Boons";
 
     const refreshIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.2-5.8"/><path d="M21 3v6h-6"/></svg>';
     const eyeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1404,21 +1399,21 @@
             tripField("Actual Delivery Time", ""),
             tripField("Other Info", ""),
           ].join(""))}
-        </div>${tripMissing(["Driver pickup phone number", "Driver drop-off phone number", "Estimated Pickup Time", "Estimated Delivery Time", "Actual Pickup Time", "Actual Delivery Time", "Other Info", ...(driverPhone ? [] : ["Driver phone number for customer"]), "Comments", "Fallback network errors"])}`,
+        </div>`,
       }),
       tripSection({
         icon: TRIP_ICONS.package,
         title: "Deliveries",
         description: "Order, customer, pickup, and drop-off details",
         open: false,
-        body: `${tripTable(deliveryHeaders, deliveryBody, 1180)}${tripMissing(["Customer phone", "Pickup address", "Customer charged", "Partner fee", "Distance", "Cancellation reason", "Detach delivery"])}`,
+        body: tripTable(deliveryHeaders, deliveryBody, 1180),
       }),
       tripSection({
         icon: TRIP_ICONS.clock,
         title: "Trip History",
         description: "Status changes for this trip",
         open: false,
-        body: `${tripTable(historyHeaders, '<tr><td colspan="4" class="trip-empty-copy">No status record found</td></tr>', 720)}${tripMissing(["Fallback Driver Status"])}`,
+        body: tripTable(historyHeaders, '<tr><td colspan="4" class="trip-empty-copy">No status record found</td></tr>', 720),
       }),
       tripSection({
         icon: TRIP_ICONS.users,
