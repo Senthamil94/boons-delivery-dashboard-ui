@@ -1389,6 +1389,10 @@
             tripField("Fallback Status", fallbackStatus),
             tripField("Route", record.route || "None"),
           ].join(""))}
+        </div>
+        <div class="trip-form-actions">
+          <button type="button" class="trip-cancel" data-trip-cancel>Cancel</button>
+          <button type="button" class="trip-update" data-trip-update="${escapeHtml(tripId)}">Update Trip</button>
         </div>`,
       }),
       tripSection({
@@ -1463,6 +1467,40 @@
       });
     });
     syncNetwork("boons");
+
+    const initial = {
+      fulfillment: document.getElementById("trip-fulfillment")?.value || "standard",
+      status: status.value,
+      pickup: pickup.value,
+      custom: custom.value,
+      driver: document.getElementById("trip-driver")?.value || "",
+      partner: document.getElementById("trip-network-partner")?.value || "",
+      network: "boons",
+    };
+    const setSelect = (id, value) => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.value = value;
+      node.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    document.querySelector("[data-trip-cancel]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      setSelect("trip-fulfillment", initial.fulfillment);
+      setSelect("trip-boons-status", initial.status);
+      setSelect("trip-pickup-time", initial.pickup);
+      custom.value = initial.custom;
+      setSelect("trip-driver", initial.driver);
+      setSelect("trip-network-partner", initial.partner);
+      const radio = document.querySelector(`input[name="trip-network"][value="${initial.network}"]`);
+      if (radio) radio.checked = true;
+      syncNetwork(initial.network);
+      sync();
+      toast("Trip changes canceled");
+    });
+    document.querySelector("[data-trip-update]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      toast(`Trip ${event.currentTarget.getAttribute("data-trip-update")} updated`);
+    });
   }
 
   function fillDetail() {

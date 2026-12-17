@@ -1617,3 +1617,40 @@ body:not(:has(#app-sidebar)) form a {
   accent-color: #202b49;
   cursor: pointer;
 }
+
+.trip-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.trip-cancel,
+.trip-update {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-cancel {
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  color: #202b49;
+}
+
+.trip-cancel:hover {
+  background: #f4f5f7;
+}
+
+.trip-update {
+  border: 0;
+  background: #f24f23;
+  color: #fff;
+}
+
+.trip-update:hover {
+  background: #e0451c;
+}
