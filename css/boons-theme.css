@@ -1550,3 +1550,45 @@ body:not(:has(#app-sidebar)) form a {
     margin-left: 52px;
   }
 }
+
+.trip-field[hidden],
+.trip-mins[hidden] {
+  display: none !important;
+}
+
+.trip-select {
+  box-sizing: border-box;
+  height: 36px;
+  width: 100%;
+  max-width: 220px;
+}
+
+.trip-value .boons-select {
+  width: 100%;
+  max-width: 220px;
+  height: 36px;
+}
+
+.trip-pickup-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trip-mins {
+  box-sizing: border-box;
+  height: 36px;
+  width: 120px;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 12px;
+  color: #202b49;
+  font-size: 14px;
+}
+
+.trip-mins:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px #18181b;
+}

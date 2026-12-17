@@ -1347,11 +1347,13 @@
       { label: "Requested at" },
       { label: "Status" },
     ];
-    const fulfillmentLabel = ({ standard: "Standard", catering: "Catering", on_demand: "On Demand", scheduled: "Scheduled" })[record.fulfillment] || prettyLabel(record.fulfillment);
+    const fulfillmentValue = record.fulfillment === "catering" ? "catering" : "standard";
+    const pickupChoices = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      .map((minutes) => `<option value="${minutes}">${minutes} mins</option>`)
+      .join("");
     const org = (window.BOONS.orgs || []).find((item) => item.id === record.orgId) || null;
     const partnerNames = { boons: "boons", doordash: "DoorDash", uber_eats: "Uber Eats", postmates: "Postmates", other: "Uber Eats" };
     const requestType = record.fulfillment === "scheduled" ? "Scheduled" : "Realtime";
-    const pickupTime = record.created ? formatWhen(new Date(new Date(record.created).getTime() + 15 * 60 * 1000)) : "Dec 15 2026 03:04 AM";
     const fallbackPartner = org && org.partner ? (partnerNames[org.partner] || prettyLabel(org.partner)) : "Uber Eats";
     const fallbackDeliveryId = `del_${tripId.toLowerCase()}`;
     const fallbackStatus = ({ completed: "Delivered", processed: "Delivered", in_progress: "En route", picked_up: "Picked up", canceled: "Canceled", returned: "Returned" })[record.status] || prettyLabel(record.status) || "Delivered";
@@ -1369,9 +1371,9 @@
             tripField("Trip ID", tripId),
             tripField("Trip created date", formatWhen(record.created)),
             tripField("Request Type", requestType),
-            tripField("Fulfillment", fulfillmentLabel),
-            tripHtmlField("boons Status", window.boonsPill(record.status)),
-            tripField("Pickup Time", pickupTime),
+            `<div class="trip-field"><p class="trip-label">Fulfillment</p><div class="trip-value"><select id="trip-fulfillment" class="trip-select" aria-label="Fulfillment"><option value="standard"${fulfillmentValue === "standard" ? " selected" : ""}>Standard</option><option value="catering"${fulfillmentValue === "catering" ? " selected" : ""}>Catering</option></select></div></div>`,
+            `<div class="trip-field"><p class="trip-label">boons Status</p><div class="trip-value"><select id="trip-boons-status" class="trip-select" aria-label="boons Status"><option value="" selected>Select Status</option><option value="auto_cancel">Auto Cancel</option></select></div></div>`,
+            `<div class="trip-field" id="trip-pickup-field"><p class="trip-label">Pickup Time</p><div class="trip-value trip-pickup-controls"><select id="trip-pickup-time" class="trip-select" aria-label="Pickup Time"><option value="">Select</option>${pickupChoices}<option value="custom">Custom</option></select><input id="trip-pickup-custom" class="trip-mins" type="number" min="1" max="300" inputmode="numeric" placeholder="Enter mins" hidden /></div></div>`,
           ].join(""))}
           ${column([
             tripField("Fallback Partner", fallbackPartner),
@@ -1423,6 +1425,23 @@
         body: tripTable(requestedHeaders, '<tr><td colspan="3" class="trip-empty-copy">No drivers were sent the Trip request</td></tr>', 640),
       }),
     ].join("");
+    bindTripEditors();
+  }
+
+  function bindTripEditors() {
+    const status = document.getElementById("trip-boons-status");
+    const pickupField = document.getElementById("trip-pickup-field");
+    const pickup = document.getElementById("trip-pickup-time");
+    const custom = document.getElementById("trip-pickup-custom");
+    if (!status || !pickupField || !pickup || !custom) return;
+    const sync = () => {
+      const showPickup = status.value === "";
+      pickupField.hidden = !showPickup;
+      custom.hidden = !(showPickup && pickup.value === "custom");
+    };
+    status.addEventListener("change", sync);
+    pickup.addEventListener("change", sync);
+    sync();
   }
 
   function fillDetail() {
