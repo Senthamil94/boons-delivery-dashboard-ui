@@ -2461,11 +2461,7 @@ td[data-row-actions] svg { width: 17px; height: 17px; }
     gap: 10px !important;
   }
   #page-body [data-kpi] [data-card] { padding: 12px !important; }
-  #page-body table.boons-mobile-table { min-width: 0 !important; width: 100% !important; }
-  #page-body table.boons-mobile-table :is(th, td):not(.is-key-col):not(.is-status-col):not(.is-actions-col):not(.is-select-col) {
-    display: none;
-  }
-  #page-body table.boons-mobile-table .is-key-col { max-width: 46vw; }
+  #page-body .overflow-x-auto { -webkit-overflow-scrolling: touch; }
   #page-body :is([data-filter-status], [data-filter-partner], [data-filter-fulfillment]) { width: 100%; }
   #page-body .boons-select:has(> [data-filter-status]),
   #page-body .boons-select:has(> [data-filter-partner]),

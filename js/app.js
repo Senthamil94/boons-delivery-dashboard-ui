@@ -565,6 +565,14 @@
     const close = document.getElementById("close-nav");
     if (open && menu) open.addEventListener("click", () => menu.classList.remove("hidden"));
     if (close && menu) close.addEventListener("click", () => menu.classList.add("hidden"));
+    if (menu) {
+      menu.addEventListener("click", (event) => {
+        if (event.target === menu) menu.classList.add("hidden");
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !menu.classList.contains("hidden")) menu.classList.add("hidden");
+      });
+    }
 
     const account = document.getElementById("account-menu");
     const accountBtn = document.getElementById("account-button");
