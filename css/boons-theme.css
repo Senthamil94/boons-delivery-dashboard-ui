@@ -102,8 +102,8 @@ body.bg-\[\#F7F8FA\] {
   height: 20px !important;
 }
 
-#app-sidebar [data-nav-children] a,
-#mobile-nav [data-nav-children] a {
+#app-sidebar [data-nav-children] a:not(.hidden),
+#mobile-nav [data-nav-children] a:not(.hidden) {
   display: flex !important;
   align-items: center;
   gap: 10px;

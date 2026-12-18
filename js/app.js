@@ -270,7 +270,9 @@
     const current = role();
     document.querySelectorAll("[data-roles]").forEach((node) => {
       const allowed = node.getAttribute("data-roles").split(/\s+/);
-      node.classList.toggle("hidden", !allowed.includes(current));
+      const isAllowed = allowed.includes(current);
+      node.classList.toggle("hidden", !isAllowed);
+      if (!isAllowed && node.closest("[data-nav-children]")) node.remove();
     });
     const orgSwitch = document.getElementById("org-switch");
     if (orgSwitch && current === "ORGANIZATION_ADMIN") {
