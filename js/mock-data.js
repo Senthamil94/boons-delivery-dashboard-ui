@@ -59,9 +59,9 @@ window.BOONS = {
     { name: "Riders API", description: "On-demand rider availability", status: "operational", latency: 173 },
   ],
   alerts: [
-    { tone: "bg-amber-500", title: "Rate Compare API latency above 600 ms", meta: "Degraded for 18 minutes" },
-    { tone: "bg-emerald-500", title: "Trip API recovered after a brief timeout", meta: "Resolved 42 minutes ago" },
-    { tone: "bg-rose-500", title: "2 deliveries passed their promised window", meta: "Maison Bakehouse · 1 hour ago" },
+    { tone: "bg-amber-500", scope: "platform", title: "Rate Compare API latency above 600 ms", meta: "Degraded for 18 minutes" },
+    { tone: "bg-emerald-500", scope: "platform", title: "Trip API recovered after a brief timeout", meta: "Resolved 42 minutes ago" },
+    { tone: "bg-rose-500", orgId: "org_maison", title: "2 deliveries passed their promised window", meta: "Maison Bakehouse · 1 hour ago" },
   ],
   scheduler: [
     { name: "Morning batch", request: "Pending orders · 06:00", driver: "Auto assign", started: "2026-11-21T06:00:00+05:30", ended: "2026-11-21T06:04:00+05:30", pending: 18, trips: 4, status: "completed" },
