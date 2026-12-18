@@ -1713,6 +1713,20 @@ body:not(:has(#app-sidebar)):not(.login-page) form a {
   font-family: Outfit, Inter, sans-serif;
   color: #202b49;
 }
+.login-header {
+  width: 100%;
+  background: #fff;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
 .login-main {
   flex: 1 0 auto;
   display: flex;
@@ -1747,12 +1761,21 @@ body:not(:has(#app-sidebar)):not(.login-page) form a {
   padding: 0 14px;
   border: 1px solid #d5dbe3;
   border-radius: 8px;
-  background: #fff;
+  background: #fff !important;
+  background-color: #fff !important;
   font: inherit;
   font-size: 14px;
   color: #202b49;
   outline: none;
   transition: border-color .15s, box-shadow .15s;
+}
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: #202b49 !important;
+  background-color: #fff !important;
 }
 .login-input::placeholder { color: #9aa3b2; }
 .login-input:focus { border-color: #f45c1d; box-shadow: 0 0 0 3px rgba(244, 92, 29, .15); }
