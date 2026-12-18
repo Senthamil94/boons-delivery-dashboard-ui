@@ -1136,7 +1136,47 @@
     applyTableFilters();
   }
 
+  function renderFooter() {
+    if (document.querySelector(".boons-footer")) return;
+    const powered = (cls) => `<span class="boons-footer-powered ${cls}">Powered by <a href="https://boons.io" target="_blank" rel="noopener" class="boons-footer-brand">boons.io</a></span>`;
+    const footer = document.createElement("footer");
+    footer.className = "boons-footer";
+    footer.innerHTML = `
+      <div class="boons-footer-inner">
+        <a href="https://www.boons.io/terms-of-service" target="_blank" rel="noopener"><span class="boons-footer-long">Terms of Service</span><span class="boons-footer-short">Terms</span></a>
+        <a href="https://www.boons.io/privacy-policy" target="_blank" rel="noopener"><span class="boons-footer-long">Privacy Policy</span><span class="boons-footer-short">Privacy</span></a>
+        ${powered("boons-footer-wide")}
+        <a href="https://www.boons.io/accessibility-statement" target="_blank" rel="noopener">Accessibility</a>
+        <a href="https://www.boons.io/contact" target="_blank" rel="noopener">Contact</a>
+      </div>
+      ${powered("boons-footer-narrow")}`;
+    const content = document.getElementById("app-content");
+    if (content) {
+      content.classList.add("has-boons-footer");
+      content.appendChild(footer);
+    } else {
+      document.body.classList.add("has-boons-footer");
+      document.body.appendChild(footer);
+    }
+  }
+
+  function bindPasswordToggles() {
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      const input = button.parentElement.querySelector("input");
+      if (!input) return;
+      button.addEventListener("click", () => {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.setAttribute("aria-pressed", String(show));
+        button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        button.querySelector("[data-eye-open]")?.toggleAttribute("hidden", !show);
+        button.querySelector("[data-eye-closed]")?.toggleAttribute("hidden", show);
+      });
+    });
+  }
+
   function bindForms() {
+    bindPasswordToggles();
     const login = document.getElementById("login-form");
     if (login) {
       login.addEventListener("submit", (event) => {
@@ -2535,6 +2575,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    renderFooter();
     applyRole();
     bindChrome();
     bindConfirmDialog();
