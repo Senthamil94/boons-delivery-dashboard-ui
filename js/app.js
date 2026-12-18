@@ -255,12 +255,33 @@
 
   window.boonsWhen = formatWhen;
 
+  function orgAdminOrgId() {
+    const user = session();
+    const record = (window.BOONS?.users || []).find((u) => u.email === user?.email);
+    const orgName = record?.orgs;
+    if (orgName) {
+      const match = (window.BOONS?.organizations || []).find((o) => o.name === orgName);
+      if (match) return match.id;
+    }
+    return "org_bluebottle";
+  }
+
   function applyRole() {
     const current = role();
     document.querySelectorAll("[data-roles]").forEach((node) => {
       const allowed = node.getAttribute("data-roles").split(/\s+/);
       node.classList.toggle("hidden", !allowed.includes(current));
     });
+    const orgSwitch = document.getElementById("org-switch");
+    if (orgSwitch && current === "ORGANIZATION_ADMIN") {
+      const ownId = orgAdminOrgId();
+      const ownOption = Array.from(orgSwitch.options).find((opt) => opt.value === ownId);
+      if (ownOption) {
+        orgSwitch.innerHTML = "";
+        orgSwitch.appendChild(ownOption);
+        orgSwitch.value = ownId;
+      }
+    }
     const gate = document.querySelector("[data-allow]");
     if (gate && !gate.getAttribute("data-allow").split(/\s+/).includes(current)) {
       const body = document.getElementById("page-body");
